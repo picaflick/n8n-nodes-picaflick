@@ -1,0 +1,38 @@
+{
+	"type": "object",
+	"properties": {
+		"height_pixels": {
+			"type": "integer"
+		},
+		"image": {
+			"type": "object",
+			"properties": {
+				"large": {
+					"type": "string"
+				},
+				"medium": {
+					"type": "string"
+				},
+				"small": {
+					"type": "string"
+				}
+			}
+		},
+		"image_type": {
+			"type": "string"
+		},
+		"language": {
+			"type": "string"
+		},
+		"rating": {
+			"type": "number"
+		},
+		"rating_count": {
+			"type": "integer"
+		},
+		"width_pixels": {
+			"type": "integer"
+		}
+	},
+	"version": 1
+}

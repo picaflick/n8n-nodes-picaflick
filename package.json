@@ -1,0 +1,75 @@
+{
+	"name": "@picaflick/n8n-nodes-picaflick",
+	"version": "0.1.0",
+	"description": "n8n node for Picaflick: search movies and shows, log watches, and manage watchlists and lists",
+	"license": "MIT",
+	"homepage": "https://github.com/picaflick/n8n-nodes-picaflick#readme",
+	"keywords": [
+		"n8n-community-node-package",
+		"picaflick",
+		"movies",
+		"tv",
+		"watchlist"
+	],
+	"author": {
+		"name": "Picaflick",
+		"email": "support@picaflick.app",
+		"url": "https://picaflick.app"
+	},
+	"repository": {
+		"type": "git",
+		"url": "https://github.com/picaflick/n8n-nodes-picaflick.git"
+	},
+	"publishConfig": {
+		"access": "public"
+	},
+	"scripts": {
+		"build": "n8n-node build",
+		"build:watch": "tsc --watch",
+		"dev": "n8n-node dev",
+		"dev:origin": "node scripts/set-origin.mjs \"$PICAFLICK_DEV_ORIGIN\" && n8n-node dev",
+		"origin:reset": "node scripts/set-origin.mjs https://picaflick.app",
+		"lint": "n8n-node lint",
+		"lint:fix": "n8n-node lint --fix",
+		"test": "vitest run",
+		"release": "n8n-node release",
+		"prepublishOnly": "n8n-node prerelease",
+		"spec:pull": "node scripts/spec-pull.mjs",
+		"gen": "node scripts/gen-enums.mjs",
+		"gen:schemas": "node scripts/gen-schemas.mjs",
+		"gen:readme": "node scripts/gen-readme.mjs"
+	},
+	"files": [
+		"dist"
+	],
+	"n8n": {
+		"n8nNodesApiVersion": 1,
+		"strict": true,
+		"credentials": [
+			"dist/credentials/PicaflickApi.credentials.js",
+			"dist/credentials/PicaflickOAuth2Api.credentials.js"
+		],
+		"nodes": [
+			"dist/nodes/Picaflick/Picaflick.node.js"
+		]
+	},
+	"dependencies": {},
+	"devDependencies": {
+		"@n8n/node-cli": "0.58.9",
+		"@types/luxon": "3.7.6",
+		"@types/pluralize": "0.0.33",
+		"change-case": "5.4.4",
+		"eslint": "9.39.4",
+		"luxon": "3.7.2",
+		"n8n-core": "2.49.9",
+		"n8n-workflow": "2.49.7",
+		"pluralize": "8.0.0",
+		"prettier": "3.8.3",
+		"release-it": "20.2.0",
+		"typescript": "5.9.3",
+		"vitest": "5.1.2"
+	},
+	"peerDependencies": {
+		"n8n-workflow": "*"
+	}
+}

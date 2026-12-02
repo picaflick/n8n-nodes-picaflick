@@ -1,0 +1,35 @@
+{
+	"type": "object",
+	"properties": {
+		"episode_number": {
+			"type": "integer"
+		},
+		"external_ids": {
+			"type": "object",
+			"properties": {
+				"imdb": {
+					"type": "string"
+				},
+				"tmdb": {
+					"type": "integer"
+				},
+				"tvdb": {
+					"type": "integer"
+				}
+			}
+		},
+		"id": {
+			"type": "string"
+		},
+		"kind": {
+			"type": "string"
+		},
+		"season_number": {
+			"type": "integer"
+		},
+		"show_id": {
+			"type": "string"
+		}
+	},
+	"version": 1
+}

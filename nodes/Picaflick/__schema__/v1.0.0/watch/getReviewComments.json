@@ -1,0 +1,30 @@
+{
+	"type": "object",
+	"properties": {
+		"author_id": {
+			"type": "string"
+		},
+		"body": {
+			"type": "string"
+		},
+		"contains_spoiler": {
+			"type": "boolean"
+		},
+		"created_at": {
+			"type": "string"
+		},
+		"id": {
+			"type": "string"
+		},
+		"is_edited": {
+			"type": "boolean"
+		},
+		"reviewer_id": {
+			"type": "string"
+		},
+		"watch_id": {
+			"type": "string"
+		}
+	},
+	"version": 1
+}

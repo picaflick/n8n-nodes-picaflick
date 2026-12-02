@@ -1,0 +1,27 @@
+{
+	"type": "object",
+	"properties": {
+		"ended_at": {
+			"type": "string"
+		},
+		"id": {
+			"type": "string"
+		},
+		"no_run_left": {
+			"type": "boolean"
+		},
+		"run_number": {
+			"type": "integer"
+		},
+		"show_id": {
+			"type": "string"
+		},
+		"started_at": {
+			"type": "string"
+		},
+		"status": {
+			"type": "string"
+		}
+	},
+	"version": 1
+}

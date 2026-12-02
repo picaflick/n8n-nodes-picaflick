@@ -1,0 +1,180 @@
+{
+	"type": "object",
+	"properties": {
+		"attribution": {
+			"type": "string"
+		},
+		"buy": {
+			"type": "array",
+			"items": {
+				"type": "object",
+				"properties": {
+					"external_ids": {
+						"type": "object",
+						"properties": {
+							"imdb": {
+								"type": "string"
+							},
+							"tmdb": {
+								"type": "integer"
+							},
+							"tvdb": {
+								"type": "integer"
+							}
+						}
+					},
+					"id": {
+						"type": "string"
+					},
+					"logo": {
+						"type": "object",
+						"properties": {
+							"large": {
+								"type": "string"
+							},
+							"medium": {
+								"type": "string"
+							},
+							"small": {
+								"type": "string"
+							}
+						}
+					},
+					"name": {
+						"type": "string"
+					}
+				}
+			}
+		},
+		"free_with_ads": {
+			"type": "array",
+			"items": {
+				"type": "object",
+				"properties": {
+					"external_ids": {
+						"type": "object",
+						"properties": {
+							"imdb": {
+								"type": "string"
+							},
+							"tmdb": {
+								"type": "integer"
+							},
+							"tvdb": {
+								"type": "integer"
+							}
+						}
+					},
+					"id": {
+						"type": "string"
+					},
+					"logo": {
+						"type": "object",
+						"properties": {
+							"large": {
+								"type": "string"
+							},
+							"medium": {
+								"type": "string"
+							},
+							"small": {
+								"type": "string"
+							}
+						}
+					},
+					"name": {
+						"type": "string"
+					}
+				}
+			}
+		},
+		"region": {
+			"type": "string"
+		},
+		"rent": {
+			"type": "array",
+			"items": {
+				"type": "object",
+				"properties": {
+					"external_ids": {
+						"type": "object",
+						"properties": {
+							"imdb": {
+								"type": "string"
+							},
+							"tmdb": {
+								"type": "integer"
+							},
+							"tvdb": {
+								"type": "integer"
+							}
+						}
+					},
+					"id": {
+						"type": "string"
+					},
+					"logo": {
+						"type": "object",
+						"properties": {
+							"large": {
+								"type": "string"
+							},
+							"medium": {
+								"type": "string"
+							},
+							"small": {
+								"type": "string"
+							}
+						}
+					},
+					"name": {
+						"type": "string"
+					}
+				}
+			}
+		},
+		"streaming": {
+			"type": "array",
+			"items": {
+				"type": "object",
+				"properties": {
+					"external_ids": {
+						"type": "object",
+						"properties": {
+							"imdb": {
+								"type": "string"
+							},
+							"tmdb": {
+								"type": "integer"
+							},
+							"tvdb": {
+								"type": "integer"
+							}
+						}
+					},
+					"id": {
+						"type": "string"
+					},
+					"logo": {
+						"type": "object",
+						"properties": {
+							"large": {
+								"type": "string"
+							},
+							"medium": {
+								"type": "string"
+							},
+							"small": {
+								"type": "string"
+							}
+						}
+					},
+					"name": {
+						"type": "string"
+					}
+				}
+			}
+		}
+	},
+	"version": 1
+}

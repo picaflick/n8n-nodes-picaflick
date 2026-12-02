@@ -1,0 +1,88 @@
+{
+	"type": "object",
+	"properties": {
+		"aired_episode_count": {
+			"type": "integer"
+		},
+		"as_of": {
+			"type": "string"
+		},
+		"follow_level": {
+			"type": "string"
+		},
+		"is_on_watchlist": {
+			"type": "boolean"
+		},
+		"last_watched_at": {
+			"type": "string"
+		},
+		"next_episode": {
+			"type": "object",
+			"properties": {
+				"episode_number": {
+					"type": "integer"
+				},
+				"id": {
+					"type": "string"
+				},
+				"rating": {
+					"type": "number"
+				},
+				"rating_count": {
+					"type": "integer"
+				},
+				"release_date": {
+					"type": "string"
+				},
+				"runtime_minutes": {
+					"type": "integer"
+				},
+				"season_id": {
+					"type": "string"
+				},
+				"season_number": {
+					"type": "integer"
+				},
+				"show_id": {
+					"type": "string"
+				},
+				"still": {
+					"type": "object",
+					"properties": {
+						"large": {
+							"type": "string"
+						},
+						"medium": {
+							"type": "string"
+						},
+						"small": {
+							"type": "string"
+						}
+					}
+				},
+				"title": {
+					"type": "string"
+				}
+			}
+		},
+		"run_number": {
+			"type": "integer"
+		},
+		"run_started_at": {
+			"type": "string"
+		},
+		"show_id": {
+			"type": "string"
+		},
+		"skipped_episode_count": {
+			"type": "integer"
+		},
+		"state": {
+			"type": "string"
+		},
+		"watched_episode_count": {
+			"type": "integer"
+		}
+	},
+	"version": 1
+}

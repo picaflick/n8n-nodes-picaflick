@@ -1,0 +1,106 @@
+{
+  "name": "Picaflick: log a watch from a form",
+  "nodes": [
+    {
+      "parameters": {
+        "formTitle": "Log a watch",
+        "formDescription": "Log a movie or show you watched on Picaflick.",
+        "formFields": {
+          "values": [
+            {
+              "fieldLabel": "IMDb ID",
+              "placeholder": "tt0133093",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Rating",
+              "fieldType": "number",
+              "placeholder": "1 to 10",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Watched on",
+              "fieldType": "date",
+              "requiredField": true
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "49d3f4e8-c74b-5c05-bcb2-db5bb8d48a33",
+      "name": "Log a watch form",
+      "type": "n8n-nodes-base.formTrigger",
+      "typeVersion": 2.6,
+      "position": [
+        0,
+        300
+      ],
+      "webhookId": "a0e55d80-5425-5de2-89b4-72bc1f7d52e5"
+    },
+    {
+      "parameters": {
+        "authentication": "oAuth2",
+        "resource": "catalog",
+        "operation": "lookUpId",
+        "id": "={{ $json['IMDb ID'].trim() }}"
+      },
+      "id": "77bf07ce-39aa-5693-804c-ec48c7c8ffb6",
+      "name": "Look up Picaflick ID",
+      "type": "@picaflick/n8n-nodes-picaflick.picaflick",
+      "typeVersion": 1,
+      "position": [
+        220,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "authentication": "oAuth2",
+        "resource": "watch",
+        "operation": "create",
+        "contentType": "={{ $json.kind }}",
+        "contentId": "={{ $json.id }}",
+        "additionalFields": {
+          "rating": "={{ Number($('Log a watch form').item.json.Rating) }}",
+          "watchedAt": "={{ $('Log a watch form').item.json['Watched on'] }}"
+        }
+      },
+      "id": "763499f8-3c71-5a17-9e1d-05712640f4a9",
+      "name": "Log the watch",
+      "type": "@picaflick/n8n-nodes-picaflick.picaflick",
+      "typeVersion": 1,
+      "position": [
+        440,
+        300
+      ]
+    }
+  ],
+  "connections": {
+    "Log a watch form": {
+      "main": [
+        [
+          {
+            "node": "Look up Picaflick ID",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Look up Picaflick ID": {
+      "main": [
+        [
+          {
+            "node": "Log the watch",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "pinData": {}
+}

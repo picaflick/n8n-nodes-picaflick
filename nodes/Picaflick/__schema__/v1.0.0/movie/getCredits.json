@@ -1,0 +1,63 @@
+{
+	"type": "object",
+	"properties": {
+		"character": {
+			"type": "string"
+		},
+		"credit_type": {
+			"type": "string"
+		},
+		"department": {
+			"type": "string"
+		},
+		"episode_count": {
+			"type": "integer"
+		},
+		"job": {
+			"type": "string"
+		},
+		"person": {
+			"type": "object",
+			"properties": {
+				"external_ids": {
+					"type": "object",
+					"properties": {
+						"imdb": {
+							"type": "string"
+						},
+						"tmdb": {
+							"type": "integer"
+						},
+						"tvdb": {
+							"type": "integer"
+						}
+					}
+				},
+				"id": {
+					"type": "string"
+				},
+				"known_for_department": {
+					"type": "string"
+				},
+				"name": {
+					"type": "string"
+				},
+				"profile_image": {
+					"type": "object",
+					"properties": {
+						"large": {
+							"type": "string"
+						},
+						"medium": {
+							"type": "string"
+						},
+						"small": {
+							"type": "string"
+						}
+					}
+				}
+			}
+		}
+	},
+	"version": 1
+}

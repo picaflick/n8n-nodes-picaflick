@@ -1,0 +1,30 @@
+{
+	"type": "object",
+	"properties": {
+		"added_at": {
+			"type": "string"
+		},
+		"added_by": {
+			"type": "string"
+		},
+		"content_id": {
+			"type": "string"
+		},
+		"content_type": {
+			"type": "string"
+		},
+		"id": {
+			"type": "string"
+		},
+		"note": {
+			"type": "string"
+		},
+		"position": {
+			"type": "integer"
+		},
+		"text": {
+			"type": "string"
+		}
+	},
+	"version": 1
+}

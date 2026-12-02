@@ -1,0 +1,226 @@
+{
+  "name": "Picaflick: copy a list's new movies into another list",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "hours"
+            }
+          ]
+        }
+      },
+      "id": "633d990d-5a80-5557-aa9b-a11e6e757781",
+      "name": "Every hour",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "authentication": "oAuth2",
+        "resource": "list",
+        "operation": "getLastChange",
+        "listId": {
+          "__rl": true,
+          "mode": "list",
+          "value": ""
+        }
+      },
+      "id": "270e609f-a083-5d8d-913f-f1048dfe30dc",
+      "name": "Get last change",
+      "type": "@picaflick/n8n-nodes-picaflick.picaflick",
+      "typeVersion": 1,
+      "position": [
+        220,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "removeItemsSeenInPreviousExecutions",
+        "dedupeValue": "={{ $json.changed_at }}",
+        "options": {}
+      },
+      "id": "553d4548-3d47-5ab8-b5f0-cb006ba1f67d",
+      "name": "Stop if the list is unchanged",
+      "type": "n8n-nodes-base.removeDuplicates",
+      "typeVersion": 2,
+      "position": [
+        440,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "authentication": "oAuth2",
+        "resource": "listItem",
+        "operation": "getAll",
+        "listId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "={{ $('Get last change').params.listId.value }}"
+        },
+        "returnAll": true
+      },
+      "id": "70c18a10-4a6e-5a5e-80c3-1f84c6dd04e0",
+      "name": "Get the list's items",
+      "type": "@picaflick/n8n-nodes-picaflick.picaflick",
+      "typeVersion": 1,
+      "position": [
+        660,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "044fbf4d-bf36-598d-a0d4-5a3b220a4757",
+              "leftValue": "={{ $json.content_type }}",
+              "rightValue": "movie",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "26de7536-0f1d-5e5e-98a3-8e02e53d0a3c",
+      "name": "Keep movies",
+      "type": "n8n-nodes-base.filter",
+      "typeVersion": 2.2,
+      "position": [
+        880,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "removeItemsSeenInPreviousExecutions",
+        "dedupeValue": "={{ $json.content_id }}",
+        "options": {}
+      },
+      "id": "8533085e-9734-5806-b8fc-b0d21820d74d",
+      "name": "Keep movies not copied yet",
+      "type": "n8n-nodes-base.removeDuplicates",
+      "typeVersion": 2,
+      "position": [
+        1100,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "authentication": "oAuth2",
+        "resource": "listItem",
+        "operation": "add",
+        "listId": {
+          "__rl": true,
+          "mode": "list",
+          "value": ""
+        },
+        "itemType": "movie",
+        "contentId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "={{ $json.content_id }}"
+        }
+      },
+      "id": "1dcf9329-351d-5b0b-a942-d3104ae7b2e8",
+      "name": "Add to the other list",
+      "type": "@picaflick/n8n-nodes-picaflick.picaflick",
+      "typeVersion": 1,
+      "position": [
+        1320,
+        300
+      ]
+    }
+  ],
+  "connections": {
+    "Every hour": {
+      "main": [
+        [
+          {
+            "node": "Get last change",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get last change": {
+      "main": [
+        [
+          {
+            "node": "Stop if the list is unchanged",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Stop if the list is unchanged": {
+      "main": [
+        [
+          {
+            "node": "Get the list's items",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get the list's items": {
+      "main": [
+        [
+          {
+            "node": "Keep movies",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Keep movies": {
+      "main": [
+        [
+          {
+            "node": "Keep movies not copied yet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Keep movies not copied yet": {
+      "main": [
+        [
+          {
+            "node": "Add to the other list",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "pinData": {}
+}

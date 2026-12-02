@@ -1,0 +1,156 @@
+{
+  "name": "Picaflick: log a season's episodes with Create Many",
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "a4e6f632-5bd2-5385-b3c9-eb25960f5073",
+      "name": "When clicking 'Execute workflow'",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "authentication": "oAuth2",
+        "resource": "show",
+        "operation": "getEpisodes",
+        "showId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "tt0944947"
+        },
+        "returnAll": true
+      },
+      "id": "76ac7851-93f6-5e1d-be88-ddce54dae83b",
+      "name": "Get the show's episodes",
+      "type": "@picaflick/n8n-nodes-picaflick.picaflick",
+      "typeVersion": 1,
+      "position": [
+        220,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "c46adad8-f0e3-5f43-99b9-fce6267e4a79",
+              "leftValue": "={{ $json.season_number }}",
+              "rightValue": 1,
+              "operator": {
+                "type": "number",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "fbdc1ad1-bd37-5b07-afd3-e209ddcb9656",
+      "name": "Keep season 1",
+      "type": "n8n-nodes-base.filter",
+      "typeVersion": 2.2,
+      "position": [
+        440,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "fieldsToAggregate": {
+          "fieldToAggregate": [
+            {
+              "fieldToAggregate": "id"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "0489d288-7d32-584f-81da-0c1f579433ad",
+      "name": "Collect the episode IDs",
+      "type": "n8n-nodes-base.aggregate",
+      "typeVersion": 1,
+      "position": [
+        660,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "authentication": "oAuth2",
+        "resource": "watch",
+        "operation": "createMany",
+        "items": "={{ $json.id.map(id => ({ content_type: 'episode', content_id: id })) }}"
+      },
+      "id": "6d9fa599-486c-5010-a5c7-5ab80344ca4c",
+      "name": "Log the episodes",
+      "type": "@picaflick/n8n-nodes-picaflick.picaflick",
+      "typeVersion": 1,
+      "position": [
+        880,
+        300
+      ]
+    }
+  ],
+  "connections": {
+    "When clicking 'Execute workflow'": {
+      "main": [
+        [
+          {
+            "node": "Get the show's episodes",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get the show's episodes": {
+      "main": [
+        [
+          {
+            "node": "Keep season 1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Keep season 1": {
+      "main": [
+        [
+          {
+            "node": "Collect the episode IDs",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Collect the episode IDs": {
+      "main": [
+        [
+          {
+            "node": "Log the episodes",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "pinData": {}
+}

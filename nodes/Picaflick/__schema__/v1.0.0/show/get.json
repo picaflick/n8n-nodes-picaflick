@@ -1,0 +1,349 @@
+{
+	"type": "object",
+	"properties": {
+		"backdrop": {
+			"type": "object",
+			"properties": {
+				"large": {
+					"type": "string"
+				},
+				"medium": {
+					"type": "string"
+				},
+				"small": {
+					"type": "string"
+				}
+			}
+		},
+		"certification": {
+			"type": "string"
+		},
+		"details": {
+			"type": "object",
+			"properties": {
+				"is_in_production": {
+					"type": "boolean"
+				},
+				"last_episode_id": {
+					"type": "string"
+				},
+				"next_episode_date": {
+					"type": "string"
+				},
+				"next_episode_id": {
+					"type": "string"
+				},
+				"original_language": {
+					"type": "string"
+				},
+				"popularity": {
+					"type": "number"
+				},
+				"show_type": {
+					"type": "string"
+				}
+			}
+		},
+		"episode_count": {
+			"type": "integer"
+		},
+		"external_ids": {
+			"type": "object",
+			"properties": {
+				"imdb": {
+					"type": "string"
+				},
+				"tmdb": {
+					"type": "integer"
+				},
+				"tvdb": {
+					"type": "integer"
+				}
+			}
+		},
+		"genres": {
+			"type": "array",
+			"items": {
+				"type": "string"
+			}
+		},
+		"id": {
+			"type": "string"
+		},
+		"last_air_date": {
+			"type": "string"
+		},
+		"my_status": {
+			"type": "object",
+			"properties": {
+				"skipped_count": {
+					"type": "integer"
+				},
+				"watched_count": {
+					"type": "integer"
+				},
+				"watchlist_level": {
+					"type": "string"
+				}
+			}
+		},
+		"overview": {
+			"type": "string"
+		},
+		"poster": {
+			"type": "object",
+			"properties": {
+				"large": {
+					"type": "string"
+				},
+				"medium": {
+					"type": "string"
+				},
+				"small": {
+					"type": "string"
+				}
+			}
+		},
+		"rating": {
+			"type": "number"
+		},
+		"release_date": {
+			"type": "string"
+		},
+		"season_count": {
+			"type": "integer"
+		},
+		"seasons": {
+			"type": "array",
+			"items": {
+				"type": "object",
+				"properties": {
+					"aired_episode_count": {
+						"type": "integer"
+					},
+					"episode_count": {
+						"type": "integer"
+					},
+					"id": {
+						"type": "string"
+					},
+					"poster": {
+						"type": "object",
+						"properties": {
+							"large": {
+								"type": "string"
+							},
+							"medium": {
+								"type": "string"
+							},
+							"small": {
+								"type": "string"
+							}
+						}
+					},
+					"rating": {
+						"type": "number"
+					},
+					"release_date": {
+						"type": "string"
+					},
+					"season_number": {
+						"type": "integer"
+					},
+					"show_id": {
+						"type": "string"
+					},
+					"title": {
+						"type": "string"
+					}
+				}
+			}
+		},
+		"status": {
+			"type": "string"
+		},
+		"title": {
+			"type": "string"
+		},
+		"where_to_watch": {
+			"type": "object",
+			"properties": {
+				"attribution": {
+					"type": "string"
+				},
+				"buy": {
+					"type": "array",
+					"items": {
+						"type": "object",
+						"properties": {
+							"external_ids": {
+								"type": "object",
+								"properties": {
+									"imdb": {
+										"type": "string"
+									},
+									"tmdb": {
+										"type": "integer"
+									},
+									"tvdb": {
+										"type": "integer"
+									}
+								}
+							},
+							"id": {
+								"type": "string"
+							},
+							"logo": {
+								"type": "object",
+								"properties": {
+									"large": {
+										"type": "string"
+									},
+									"medium": {
+										"type": "string"
+									},
+									"small": {
+										"type": "string"
+									}
+								}
+							},
+							"name": {
+								"type": "string"
+							}
+						}
+					}
+				},
+				"free_with_ads": {
+					"type": "array",
+					"items": {
+						"type": "object",
+						"properties": {
+							"external_ids": {
+								"type": "object",
+								"properties": {
+									"imdb": {
+										"type": "string"
+									},
+									"tmdb": {
+										"type": "integer"
+									},
+									"tvdb": {
+										"type": "integer"
+									}
+								}
+							},
+							"id": {
+								"type": "string"
+							},
+							"logo": {
+								"type": "object",
+								"properties": {
+									"large": {
+										"type": "string"
+									},
+									"medium": {
+										"type": "string"
+									},
+									"small": {
+										"type": "string"
+									}
+								}
+							},
+							"name": {
+								"type": "string"
+							}
+						}
+					}
+				},
+				"region": {
+					"type": "string"
+				},
+				"rent": {
+					"type": "array",
+					"items": {
+						"type": "object",
+						"properties": {
+							"external_ids": {
+								"type": "object",
+								"properties": {
+									"imdb": {
+										"type": "string"
+									},
+									"tmdb": {
+										"type": "integer"
+									},
+									"tvdb": {
+										"type": "integer"
+									}
+								}
+							},
+							"id": {
+								"type": "string"
+							},
+							"logo": {
+								"type": "object",
+								"properties": {
+									"large": {
+										"type": "string"
+									},
+									"medium": {
+										"type": "string"
+									},
+									"small": {
+										"type": "string"
+									}
+								}
+							},
+							"name": {
+								"type": "string"
+							}
+						}
+					}
+				},
+				"streaming": {
+					"type": "array",
+					"items": {
+						"type": "object",
+						"properties": {
+							"external_ids": {
+								"type": "object",
+								"properties": {
+									"imdb": {
+										"type": "string"
+									},
+									"tmdb": {
+										"type": "integer"
+									},
+									"tvdb": {
+										"type": "integer"
+									}
+								}
+							},
+							"id": {
+								"type": "string"
+							},
+							"logo": {
+								"type": "object",
+								"properties": {
+									"large": {
+										"type": "string"
+									},
+									"medium": {
+										"type": "string"
+									},
+									"small": {
+										"type": "string"
+									}
+								}
+							},
+							"name": {
+								"type": "string"
+							}
+						}
+					}
+				}
+			}
+		}
+	},
+	"version": 1
+}

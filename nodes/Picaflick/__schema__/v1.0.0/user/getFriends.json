@@ -1,0 +1,29 @@
+{
+	"type": "object",
+	"properties": {
+		"avatar": {
+			"type": "object",
+			"properties": {
+				"large": {
+					"type": "string"
+				},
+				"medium": {
+					"type": "string"
+				},
+				"small": {
+					"type": "string"
+				}
+			}
+		},
+		"display_name": {
+			"type": "string"
+		},
+		"id": {
+			"type": "string"
+		},
+		"username": {
+			"type": "string"
+		}
+	},
+	"version": 1
+}

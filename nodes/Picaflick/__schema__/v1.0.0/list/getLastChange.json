@@ -1,0 +1,9 @@
+{
+	"type": "object",
+	"properties": {
+		"changed_at": {
+			"type": "string"
+		}
+	},
+	"version": 1
+}

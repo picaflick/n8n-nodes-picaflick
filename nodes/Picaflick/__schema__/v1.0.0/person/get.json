@@ -1,0 +1,63 @@
+{
+	"type": "object",
+	"properties": {
+		"biography": {
+			"type": "string"
+		},
+		"birth_date": {
+			"type": "string"
+		},
+		"death_date": {
+			"type": "string"
+		},
+		"details": {
+			"type": "object",
+			"properties": {
+				"popularity": {
+					"type": "number"
+				}
+			}
+		},
+		"external_ids": {
+			"type": "object",
+			"properties": {
+				"imdb": {
+					"type": "string"
+				},
+				"tmdb": {
+					"type": "integer"
+				},
+				"tvdb": {
+					"type": "integer"
+				}
+			}
+		},
+		"id": {
+			"type": "string"
+		},
+		"known_for_department": {
+			"type": "string"
+		},
+		"name": {
+			"type": "string"
+		},
+		"place_of_birth": {
+			"type": "string"
+		},
+		"profile_image": {
+			"type": "object",
+			"properties": {
+				"large": {
+					"type": "string"
+				},
+				"medium": {
+					"type": "string"
+				},
+				"small": {
+					"type": "string"
+				}
+			}
+		}
+	},
+	"version": 1
+}

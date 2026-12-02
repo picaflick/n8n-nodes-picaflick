@@ -1,0 +1,40 @@
+{
+	"type": "object",
+	"properties": {
+		"external_ids": {
+			"type": "object",
+			"properties": {
+				"imdb": {
+					"type": "string"
+				},
+				"tmdb": {
+					"type": "integer"
+				},
+				"tvdb": {
+					"type": "integer"
+				}
+			}
+		},
+		"id": {
+			"type": "string"
+		},
+		"logo": {
+			"type": "object",
+			"properties": {
+				"large": {
+					"type": "string"
+				},
+				"medium": {
+					"type": "string"
+				},
+				"small": {
+					"type": "string"
+				}
+			}
+		},
+		"name": {
+			"type": "string"
+		}
+	},
+	"version": 1
+}

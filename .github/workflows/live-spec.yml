@@ -1,0 +1,50 @@
+# Weekly: pull the live spec and run the contract tests against it. A new
+# route, a changed scope, or a changed limit shows up here before a user
+# notices. When a run fails, it opens an issue (or comments on the open one).
+name: Live spec
+
+on:
+  schedule:
+    - cron: '17 6 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  contract:
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: 'npm'
+
+      - name: Install dependencies
+        run: 'npm ci'
+
+      - name: Pull the live spec
+        run: 'npm run spec:pull'
+
+      - name: Run the contract tests against it
+        run: 'npx vitest run test/contract.test.ts test/contract-coverage.test.ts test/enums.test.ts'
+
+      - name: Open an issue
+        if: failure()
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          title="The live API spec no longer matches the node"
+          body="The weekly contract run against the live spec failed: $RUN_URL"
+          existing=$(gh issue list --state open --search "$title in:title" --json number --jq '.[0].number')
+          if [ -n "$existing" ]; then
+            gh issue comment "$existing" --body "$body"
+          else
+            gh issue create --title "$title" --body "$body"
+          fi

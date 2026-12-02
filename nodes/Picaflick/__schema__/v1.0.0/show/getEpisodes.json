@@ -1,0 +1,135 @@
+{
+	"type": "object",
+	"properties": {
+		"episode_number": {
+			"type": "integer"
+		},
+		"external_ids": {
+			"type": "object",
+			"properties": {
+				"imdb": {
+					"type": "string"
+				},
+				"tmdb": {
+					"type": "integer"
+				},
+				"tvdb": {
+					"type": "integer"
+				}
+			}
+		},
+		"id": {
+			"type": "string"
+		},
+		"my_status": {
+			"type": "object",
+			"properties": {
+				"episode_status": {
+					"type": "string"
+				}
+			}
+		},
+		"overview": {
+			"type": "string"
+		},
+		"rating": {
+			"type": "number"
+		},
+		"rating_count": {
+			"type": "integer"
+		},
+		"release_date": {
+			"type": "string"
+		},
+		"runtime_minutes": {
+			"type": "integer"
+		},
+		"season_id": {
+			"type": "string"
+		},
+		"season_number": {
+			"type": "integer"
+		},
+		"show": {
+			"type": "object",
+			"properties": {
+				"backdrop": {
+					"type": "object",
+					"properties": {
+						"large": {
+							"type": "string"
+						},
+						"medium": {
+							"type": "string"
+						},
+						"small": {
+							"type": "string"
+						}
+					}
+				},
+				"certification": {
+					"type": "string"
+				},
+				"episode_count": {
+					"type": "integer"
+				},
+				"id": {
+					"type": "string"
+				},
+				"last_air_date": {
+					"type": "string"
+				},
+				"poster": {
+					"type": "object",
+					"properties": {
+						"large": {
+							"type": "string"
+						},
+						"medium": {
+							"type": "string"
+						},
+						"small": {
+							"type": "string"
+						}
+					}
+				},
+				"rating": {
+					"type": "number"
+				},
+				"release_date": {
+					"type": "string"
+				},
+				"season_count": {
+					"type": "integer"
+				},
+				"status": {
+					"type": "string"
+				},
+				"title": {
+					"type": "string"
+				}
+			}
+		},
+		"show_id": {
+			"type": "string"
+		},
+		"still": {
+			"type": "object",
+			"properties": {
+				"large": {
+					"type": "string"
+				},
+				"medium": {
+					"type": "string"
+				},
+				"small": {
+					"type": "string"
+				}
+			}
+		},
+		"title": {
+			"type": "string"
+		}
+	},
+	"version": 1
+}

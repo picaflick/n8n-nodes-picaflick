@@ -1,0 +1,114 @@
+{
+	"type": "object",
+	"properties": {
+		"allow_followers": {
+			"type": "boolean"
+		},
+		"allow_review_comment_notifications": {
+			"type": "boolean"
+		},
+		"allow_review_reaction_notifications": {
+			"type": "boolean"
+		},
+		"default_home_tab": {
+			"type": "string"
+		},
+		"friend_list_privacy": {
+			"type": "string"
+		},
+		"friend_watch_list_overlays": {
+			"type": "boolean"
+		},
+		"has_completed_onboarding": {
+			"type": "boolean"
+		},
+		"is_streaming_providers_enabled": {
+			"type": "boolean"
+		},
+		"is_synopsis_enabled": {
+			"type": "boolean"
+		},
+		"is_triggers_enabled": {
+			"type": "boolean"
+		},
+		"list_default_privacy": {
+			"type": "string"
+		},
+		"list_default_view": {
+			"type": "string"
+		},
+		"movie_screen_collapse_description_by_default": {
+			"type": "boolean"
+		},
+		"movie_screen_default_tab": {
+			"type": "string"
+		},
+		"movie_screen_watch_list_btn_extended_options": {
+			"type": "boolean"
+		},
+		"movie_screen_watched_btn_extended_options": {
+			"type": "boolean"
+		},
+		"poster_overlays": {
+			"type": "boolean"
+		},
+		"review_interaction_privacy": {
+			"type": "string"
+		},
+		"show_activity_tab": {
+			"type": "boolean"
+		},
+		"show_buy_category": {
+			"type": "boolean"
+		},
+		"show_ddd_button": {
+			"type": "boolean"
+		},
+		"show_description": {
+			"type": "boolean"
+		},
+		"show_free_with_ads_category": {
+			"type": "boolean"
+		},
+		"show_imdb_button": {
+			"type": "boolean"
+		},
+		"show_letterboxd_button": {
+			"type": "boolean"
+		},
+		"show_library_tab": {
+			"type": "boolean"
+		},
+		"show_on_friends_watch_list": {
+			"type": "boolean"
+		},
+		"show_rating": {
+			"type": "boolean"
+		},
+		"show_rent_category": {
+			"type": "boolean"
+		},
+		"show_smart_tags": {
+			"type": "boolean"
+		},
+		"show_streaming_category": {
+			"type": "boolean"
+		},
+		"show_tmdb_button": {
+			"type": "boolean"
+		},
+		"simplified_swiping": {
+			"type": "boolean"
+		},
+		"streaming_locale": {
+			"type": "string"
+		},
+		"watch_history_privacy": {
+			"type": "string"
+		},
+		"watch_list_privacy": {
+			"type": "string"
+		}
+	},
+	"version": 1
+}

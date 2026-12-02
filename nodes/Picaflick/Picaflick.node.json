@@ -1,0 +1,21 @@
+{
+	"node": "@picaflick/n8n-nodes-picaflick.picaflick",
+	"nodeVersion": "1.0",
+	"codexVersion": "1.0",
+	"categories": ["Productivity"],
+	"resources": {
+		"credentialDocumentation": [
+			{
+				"url": "https://picaflick.app/docs/api/n8n"
+			}
+		],
+		"primaryDocumentation": [
+			{
+				"url": "https://github.com/picaflick/n8n-nodes-picaflick#readme"
+			},
+			{
+				"url": "https://picaflick.app/docs/api/n8n"
+			}
+		]
+	}
+}

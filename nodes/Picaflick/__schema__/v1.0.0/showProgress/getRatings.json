@@ -1,0 +1,79 @@
+{
+	"type": "object",
+	"properties": {
+		"computed": {
+			"type": "object",
+			"properties": {
+				"average": {
+					"type": "number"
+				},
+				"rated_episode_count": {
+					"type": "integer"
+				}
+			}
+		},
+		"explicit": {
+			"type": "object",
+			"properties": {
+				"contains_spoiler": {
+					"type": "boolean"
+				},
+				"rating": {
+					"type": "integer"
+				},
+				"review": {
+					"type": "string"
+				},
+				"watch_id": {
+					"type": "string"
+				}
+			}
+		},
+		"seasons": {
+			"type": "array",
+			"items": {
+				"type": "object",
+				"properties": {
+					"computed": {
+						"type": "object",
+						"properties": {
+							"average": {
+								"type": "number"
+							},
+							"rated_episode_count": {
+								"type": "integer"
+							}
+						}
+					},
+					"explicit": {
+						"type": "object",
+						"properties": {
+							"contains_spoiler": {
+								"type": "boolean"
+							},
+							"rating": {
+								"type": "integer"
+							},
+							"review": {
+								"type": "string"
+							},
+							"watch_id": {
+								"type": "string"
+							}
+						}
+					},
+					"season_id": {
+						"type": "string"
+					},
+					"season_number": {
+						"type": "integer"
+					}
+				}
+			}
+		},
+		"show_id": {
+			"type": "string"
+		}
+	},
+	"version": 1
+}

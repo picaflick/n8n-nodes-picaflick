@@ -1,0 +1,29 @@
+{
+	"type": "object",
+	"properties": {
+		"library_id": {
+			"type": "string"
+		},
+		"logo": {
+			"type": "object",
+			"properties": {
+				"large": {
+					"type": "string"
+				},
+				"medium": {
+					"type": "string"
+				},
+				"small": {
+					"type": "string"
+				}
+			}
+		},
+		"name": {
+			"type": "string"
+		},
+		"streaming_service_id": {
+			"type": "string"
+		}
+	},
+	"version": 1
+}

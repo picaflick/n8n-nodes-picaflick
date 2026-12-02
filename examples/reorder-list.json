@@ -1,0 +1,149 @@
+{
+  "name": "Picaflick: reorder a list, newest first",
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "da56ca58-f9d6-5d7b-bf2a-2731c3b13f7a",
+      "name": "When clicking 'Execute workflow'",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "authentication": "oAuth2",
+        "resource": "listItem",
+        "operation": "getAll",
+        "listId": {
+          "__rl": true,
+          "mode": "list",
+          "value": ""
+        },
+        "returnAll": true
+      },
+      "id": "badbb7aa-b1cf-5712-b229-fd5c21aa3d67",
+      "name": "Get every item",
+      "type": "@picaflick/n8n-nodes-picaflick.picaflick",
+      "typeVersion": 1,
+      "position": [
+        220,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "sortFieldsUi": {
+          "sortField": [
+            {
+              "fieldName": "added_at",
+              "order": "descending"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "7cdf1ed5-e9e8-5e3f-a8d0-00295544997e",
+      "name": "Sort newest first",
+      "type": "n8n-nodes-base.sort",
+      "typeVersion": 1,
+      "position": [
+        440,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "fieldsToAggregate": {
+          "fieldToAggregate": [
+            {
+              "fieldToAggregate": "id"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "be89d7eb-f457-5993-b0c6-033d78778f90",
+      "name": "Collect the item IDs",
+      "type": "n8n-nodes-base.aggregate",
+      "typeVersion": 1,
+      "position": [
+        660,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "authentication": "oAuth2",
+        "resource": "listItem",
+        "operation": "reorder",
+        "listId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "={{ $('Get every item').params.listId.value }}"
+        },
+        "itemIds": "={{ $json.id }}"
+      },
+      "id": "7c4466ec-17a6-5eee-91e1-a75fb48194f0",
+      "name": "Reorder",
+      "type": "@picaflick/n8n-nodes-picaflick.picaflick",
+      "typeVersion": 1,
+      "position": [
+        880,
+        300
+      ]
+    }
+  ],
+  "connections": {
+    "When clicking 'Execute workflow'": {
+      "main": [
+        [
+          {
+            "node": "Get every item",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get every item": {
+      "main": [
+        [
+          {
+            "node": "Sort newest first",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Sort newest first": {
+      "main": [
+        [
+          {
+            "node": "Collect the item IDs",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Collect the item IDs": {
+      "main": [
+        [
+          {
+            "node": "Reorder",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "pinData": {}
+}

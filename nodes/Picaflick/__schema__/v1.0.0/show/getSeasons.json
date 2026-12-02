@@ -1,0 +1,44 @@
+{
+	"type": "object",
+	"properties": {
+		"aired_episode_count": {
+			"type": "integer"
+		},
+		"episode_count": {
+			"type": "integer"
+		},
+		"id": {
+			"type": "string"
+		},
+		"poster": {
+			"type": "object",
+			"properties": {
+				"large": {
+					"type": "string"
+				},
+				"medium": {
+					"type": "string"
+				},
+				"small": {
+					"type": "string"
+				}
+			}
+		},
+		"rating": {
+			"type": "number"
+		},
+		"release_date": {
+			"type": "string"
+		},
+		"season_number": {
+			"type": "integer"
+		},
+		"show_id": {
+			"type": "string"
+		},
+		"title": {
+			"type": "string"
+		}
+	},
+	"version": 1
+}

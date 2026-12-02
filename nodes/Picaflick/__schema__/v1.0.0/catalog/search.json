@@ -1,0 +1,87 @@
+{
+	"type": "object",
+	"properties": {
+		"backdrop": {
+			"type": "object",
+			"properties": {
+				"large": {
+					"type": "string"
+				},
+				"medium": {
+					"type": "string"
+				},
+				"small": {
+					"type": "string"
+				}
+			}
+		},
+		"certification": {
+			"type": "string"
+		},
+		"episode_count": {
+			"type": "integer"
+		},
+		"id": {
+			"type": "string"
+		},
+		"known_for_department": {
+			"type": "string"
+		},
+		"last_air_date": {
+			"type": "string"
+		},
+		"name": {
+			"type": "string"
+		},
+		"poster": {
+			"type": "object",
+			"properties": {
+				"large": {
+					"type": "string"
+				},
+				"medium": {
+					"type": "string"
+				},
+				"small": {
+					"type": "string"
+				}
+			}
+		},
+		"profile_image": {
+			"type": "object",
+			"properties": {
+				"large": {
+					"type": "string"
+				},
+				"medium": {
+					"type": "string"
+				},
+				"small": {
+					"type": "string"
+				}
+			}
+		},
+		"rating": {
+			"type": "number"
+		},
+		"release_date": {
+			"type": "string"
+		},
+		"runtime_minutes": {
+			"type": "integer"
+		},
+		"season_count": {
+			"type": "integer"
+		},
+		"status": {
+			"type": "string"
+		},
+		"title": {
+			"type": "string"
+		},
+		"type": {
+			"type": "string"
+		}
+	},
+	"version": 1
+}

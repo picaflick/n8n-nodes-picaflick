@@ -1,0 +1,130 @@
+{
+  "name": "Picaflick: add a sheet of IMDb IDs to your watchlist",
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "558242a5-c856-536b-907b-bc677b25dded",
+      "name": "When clicking 'Execute workflow'",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "mode": "list",
+          "value": ""
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "list",
+          "value": ""
+        },
+        "options": {}
+      },
+      "id": "d29e793a-0110-5671-890b-9268cf6ad072",
+      "name": "Read IMDb IDs",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        220,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "authentication": "oAuth2",
+        "resource": "catalog",
+        "operation": "lookUpId",
+        "id": "={{ $json.imdb_id }}"
+      },
+      "id": "78dba7e7-a5db-50b9-88c4-baa7ca397e0e",
+      "name": "Look up Picaflick ID",
+      "type": "@picaflick/n8n-nodes-picaflick.picaflick",
+      "typeVersion": 1,
+      "position": [
+        440,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "authentication": "oAuth2",
+        "resource": "watchlist",
+        "operation": "upsert",
+        "contentId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "={{ $json.id }}"
+        },
+        "level": "watchlist"
+      },
+      "id": "e5a44aa0-6bb2-5459-96fd-a0fb4da025c4",
+      "name": "Add to watchlist",
+      "type": "@picaflick/n8n-nodes-picaflick.picaflick",
+      "typeVersion": 1,
+      "position": [
+        660,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## Sheet to watchlist\nThe sheet needs a column named **imdb_id** with IDs like tt0133093. Look Up ID turns each one into a Picaflick ID, which the watchlist needs.",
+        "height": 150,
+        "width": 560
+      },
+      "id": "f415854d-da41-53d8-88d8-22b12baaee37",
+      "name": "Note",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        180,
+        80
+      ]
+    }
+  ],
+  "connections": {
+    "When clicking 'Execute workflow'": {
+      "main": [
+        [
+          {
+            "node": "Read IMDb IDs",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read IMDb IDs": {
+      "main": [
+        [
+          {
+            "node": "Look up Picaflick ID",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Look up Picaflick ID": {
+      "main": [
+        [
+          {
+            "node": "Add to watchlist",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "pinData": {}
+}

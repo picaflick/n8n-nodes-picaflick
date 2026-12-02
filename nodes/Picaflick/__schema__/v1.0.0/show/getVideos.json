@@ -1,0 +1,21 @@
+{
+	"type": "object",
+	"properties": {
+		"is_official": {
+			"type": "boolean"
+		},
+		"name": {
+			"type": "string"
+		},
+		"published_at": {
+			"type": "string"
+		},
+		"url": {
+			"type": "string"
+		},
+		"video_type": {
+			"type": "string"
+		}
+	},
+	"version": 1
+}

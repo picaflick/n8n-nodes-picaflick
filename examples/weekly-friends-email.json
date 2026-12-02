@@ -1,0 +1,193 @@
+{
+  "name": "Picaflick: weekly email of what friends watched",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "weeks",
+              "triggerAtDay": [
+                1
+              ],
+              "triggerAtHour": 9
+            }
+          ]
+        }
+      },
+      "id": "ca5c3041-4364-574e-9d44-9baf53a3b6bf",
+      "name": "Every Monday morning",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "authentication": "oAuth2",
+        "resource": "user",
+        "operation": "getFriends",
+        "userId": "me",
+        "returnAll": true
+      },
+      "id": "3d11ea10-f708-546f-adc0-1dffc393b393",
+      "name": "Get your friends",
+      "type": "@picaflick/n8n-nodes-picaflick.picaflick",
+      "typeVersion": 1,
+      "position": [
+        220,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "authentication": "oAuth2",
+        "resource": "watch",
+        "operation": "getAll",
+        "userId": "={{ $json.id }}",
+        "limit": 20,
+        "include": [
+          "content"
+        ]
+      },
+      "id": "dc2af5c9-0455-51bb-a71a-612cc5ae8091",
+      "name": "Get each friend's watches",
+      "type": "@picaflick/n8n-nodes-picaflick.picaflick",
+      "typeVersion": 1,
+      "position": [
+        440,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "a5293320-ab2b-53da-b19e-76214b1e79d4",
+              "leftValue": "={{ $json.watched_at }}",
+              "rightValue": "={{ $now.minus({ days: 7 }).toISO() }}",
+              "operator": {
+                "type": "dateTime",
+                "operation": "after"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "c30e06ee-1903-5f67-a4fb-79a2fec5e9af",
+      "name": "Keep the last 7 days",
+      "type": "n8n-nodes-base.filter",
+      "typeVersion": 2.2,
+      "position": [
+        660,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "// One email listing what each friend watched in the last 7 days.\nconst friends = Object.fromEntries(\n  $('Get your friends').all().map((f) => [f.json.id, f.json.display_name || f.json.username]),\n);\nconst lines = $input.all().map(({ json: w }) => {\n  const who = friends[w.participants?.[0]?.user_id] ?? 'A friend';\n  const rating = w.participants?.[0]?.rating;\n  const title = w.content?.title ?? w.content_id;\n  return `<li><b>${who}</b> watched ${title}${rating ? ` (${rating}/10)` : ''}</li>`;\n});\nreturn [{\n  json: {\n    subject: `What your friends watched this week (${lines.length})`,\n    html: lines.length ? `<ul>${lines.join('')}</ul>` : '<p>Nobody logged a watch this week.</p>',\n  },\n}];"
+      },
+      "id": "e5ba031d-60bb-5e29-9508-a39ab1383759",
+      "name": "Write the email",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        880,
+        300
+      ],
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "sendTo": "you@example.com",
+        "subject": "={{ $json.subject }}",
+        "message": "={{ $json.html }}",
+        "options": {
+          "appendAttribution": false
+        }
+      },
+      "id": "1e2baa9e-efca-5a09-b217-84f706206366",
+      "name": "Send the email",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        1100,
+        300
+      ],
+      "webhookId": "9ecab7af-c08d-591c-a475-264b585764c8"
+    }
+  ],
+  "connections": {
+    "Every Monday morning": {
+      "main": [
+        [
+          {
+            "node": "Get your friends",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get your friends": {
+      "main": [
+        [
+          {
+            "node": "Get each friend's watches",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get each friend's watches": {
+      "main": [
+        [
+          {
+            "node": "Keep the last 7 days",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Keep the last 7 days": {
+      "main": [
+        [
+          {
+            "node": "Write the email",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Write the email": {
+      "main": [
+        [
+          {
+            "node": "Send the email",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "pinData": {}
+}

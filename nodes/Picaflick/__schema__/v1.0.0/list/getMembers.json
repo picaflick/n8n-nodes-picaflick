@@ -1,0 +1,18 @@
+{
+	"type": "object",
+	"properties": {
+		"is_owner": {
+			"type": "boolean"
+		},
+		"role": {
+			"type": "string"
+		},
+		"status": {
+			"type": "string"
+		},
+		"user_id": {
+			"type": "string"
+		}
+	},
+	"version": 1
+}

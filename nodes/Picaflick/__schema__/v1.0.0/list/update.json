@@ -1,0 +1,59 @@
+{
+	"type": "object",
+	"properties": {
+		"cover": {
+			"type": "object",
+			"properties": {
+				"large": {
+					"type": "string"
+				},
+				"medium": {
+					"type": "string"
+				},
+				"small": {
+					"type": "string"
+				}
+			}
+		},
+		"default_view": {
+			"type": "string"
+		},
+		"description": {
+			"type": "string"
+		},
+		"has_notes": {
+			"type": "boolean"
+		},
+		"id": {
+			"type": "string"
+		},
+		"is_archived": {
+			"type": "boolean"
+		},
+		"is_numbered": {
+			"type": "boolean"
+		},
+		"is_ordered": {
+			"type": "boolean"
+		},
+		"item_count": {
+			"type": "integer"
+		},
+		"member_count": {
+			"type": "integer"
+		},
+		"name": {
+			"type": "string"
+		},
+		"owner_id": {
+			"type": "string"
+		},
+		"share_path": {
+			"type": "string"
+		},
+		"visibility": {
+			"type": "string"
+		}
+	},
+	"version": 1
+}
