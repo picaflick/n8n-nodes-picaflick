@@ -61,7 +61,7 @@
 		"change-case": "5.4.4",
 		"eslint": "9.39.4",
 		"luxon": "3.7.2",
-		"n8n-core": "2.49.9",
+		"n8n-core": "3.4.1",
 		"n8n-workflow": "2.49.7",
 		"pluralize": "8.0.0",
 		"prettier": "3.8.3",
