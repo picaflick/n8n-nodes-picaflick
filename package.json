@@ -55,7 +55,7 @@
 	},
 	"dependencies": {},
 	"devDependencies": {
-		"@n8n/node-cli": "0.58.9",
+		"@n8n/node-cli": "1.4.1",
 		"@types/luxon": "3.7.6",
 		"@types/pluralize": "0.0.33",
 		"change-case": "5.4.4",
