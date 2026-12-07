@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.1 (2026-12-07)
+
+- Published from GitHub Actions through npm trusted publishing. Nothing in the node changed.
+
 ## 0.1.0 (2026-12-07)
 
 The first release of the Picaflick node for n8n.
