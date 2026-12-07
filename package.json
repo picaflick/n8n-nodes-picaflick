@@ -1,6 +1,6 @@
 {
 	"name": "@picaflick/n8n-nodes-picaflick",
-	"version": "0.1.0",
+	"version": "0.1.1",
 	"description": "n8n node for Picaflick: search movies and shows, log watches, and manage watchlists and lists",
 	"license": "MIT",
 	"homepage": "https://github.com/picaflick/n8n-nodes-picaflick#readme",
