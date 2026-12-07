@@ -38,6 +38,35 @@ export function socialActivityRow(kind: Kind): OperationRow {
 	};
 }
 
+/**
+ * Event Types' help, from the kinds the route offers: a show, a season, or an
+ * episode has fewer than a movie (lists hold movies and people, and only
+ * movies and shows go on a watchlist).
+ */
+export function eventTypesDescription(kinds: string[]): string {
+	const sorted = [...kinds].sort();
+	const last = sorted[sorted.length - 1];
+	const named =
+		sorted.length === 1
+			? `give ${last}`
+			: sorted.length === 2
+				? `give ${sorted[0]}, ${last}, or both, separated by commas`
+				: `give any of ${sorted.slice(0, -1).join(', ')}, and ${last}, separated by commas`;
+	const watchlist = sorted.some((kind) => kind.startsWith('watchlist_'));
+	const lists = sorted.includes('list_add');
+	const needs =
+		watchlist && lists
+			? 'Watchlist events need watchlist:read, and list adds lists:read.'
+			: watchlist
+				? 'Watchlist events need watchlist:read.'
+				: lists
+					? 'List adds need lists:read.'
+					: '';
+	return [`Only these kinds of event. From an expression, ${named}.`, sorted.length > 1 ? 'Left empty, every kind.' : '', needs]
+		.filter(Boolean)
+		.join(' ');
+}
+
 /** Return All, Limit, Filters, and Options (Include) for one resource's Get Social Activity. */
 export function socialActivityFields(resource: string, kind: Kind): INodeProperties[] {
 	const route = socialActivityRoute(kind);
@@ -57,8 +86,7 @@ export function socialActivityFields(resource: string, kind: Kind): INodePropert
 				type: 'multiOptions',
 				options: enums.type,
 				default: [],
-				description:
-					'Only these kinds of event. From an expression, give any of list_add, watch, watchlist_add, and watchlist_removal, separated by commas. Left empty, all four. Watchlist events need watchlist:read, and list adds lists:read.',
+				description: eventTypesDescription(enums.type.map((option) => option.value)),
 				routing: { send: { type: 'query', property: 'type', value: commaListValue() } },
 			},
 			{
