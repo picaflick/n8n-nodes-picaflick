@@ -413,7 +413,7 @@ Many reads have an **Include** field that adds groups of related data to each it
 
 ### Return All and Limit
 
-List reads have **Return All**. Off, the step reads up to **Limit** records (50 by default, and 15 on Search, its most) in one request. On, it reads page after page until it has them all. Search reads at most 15 records a page, the rest 100. Get Similar has Return All on by default, since Picaflick answers it with one page of 20 at most.
+List reads have **Return All**. Off, the step reads up to **Limit** records (50 by default, and 10 on Search, which takes at most 15) in one request. On, it reads page after page until it has them all. Search reads at most 15 records a page, the rest 100. Get Similar has Return All on by default, since Picaflick answers it with one page of 20 at most.
 
 ### Rate limits
 

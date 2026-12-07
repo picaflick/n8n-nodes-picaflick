@@ -713,6 +713,11 @@ export interface ReturnAllOptions extends FieldScope {
 	 * contract test allows it on those two rows only.
 	 */
 	returnAllByDefault?: boolean;
+	/**
+	 * Limit's starting value when it is not 50, n8n's usual one: the API's own
+	 * default where the route's maximum is lower (Search: 10 of at most 15).
+	 */
+	limitDefault?: number;
 	/** More display conditions for both fields, such as Show Progress Get Many's `{ shows: ['all'] }`. */
 	show?: NonNullable<IDisplayOptions['show']>;
 }
@@ -725,6 +730,10 @@ export interface ReturnAllOptions extends FieldScope {
  * `next_cursor`.
  */
 export function returnAllAndLimit(options: ReturnAllOptions): INodeProperties[] {
+	const start = options.limitDefault ?? 50;
+	if (start < 1 || start > options.max) {
+		throw new Error(`Limit cannot start at ${start}: the route takes 1 to ${options.max}`);
+	}
 	const returnAll: INodeProperties = {
 		displayName: 'Return All',
 		name: 'returnAll',
@@ -751,9 +760,9 @@ export function returnAllAndLimit(options: ReturnAllOptions): INodeProperties[] 
 	};
 	return [
 		options.returnAllByDefault ? { ...returnAll, default: true } : returnAll,
-		// 50, n8n's usual Limit, or the route's maximum when that is lower
-		// (search takes at most 15 per page).
-		options.max < 50 ? { ...limit, default: options.max } : limit,
+		// 50, n8n's usual Limit, unless the route asks for another (Search: 10).
+		// A Limit that starts above the route's maximum is refused.
+		options.limitDefault !== undefined ? { ...limit, default: options.limitDefault } : limit,
 	];
 }
 

@@ -57,7 +57,7 @@ export const catalogResource: ResourceModule = {
 			'rows',
 		),
 		searchQuery,
-		...returnAllAndLimit({ resource, operations: ['search'], max: 15 }),
+		...returnAllAndLimit({ resource, operations: ['search'], max: 15, limitDefault: 10 }),
 		searchFilters,
 		lookUpIdField,
 		includeField('GET /ids/{id}', { resource, operations: ['lookUpId'] }),

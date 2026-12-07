@@ -34,7 +34,7 @@ describe('Catalog: Search', () => {
 			...catalog({ operation: 'search', query: '  Matrix ' }),
 			responses: [{ body: { items: [], next_cursor: null } }],
 		});
-		expect(request.qs).toEqual({ query: 'Matrix', limit: 15 });
+		expect(request.qs).toEqual({ query: 'Matrix', limit: 10 });
 	});
 
 	it('takes the search text from the input item', async () => {
@@ -43,7 +43,7 @@ describe('Catalog: Search', () => {
 			items: [{ title: 'Heat' }],
 			responses: [{ body: { items: [], next_cursor: null } }],
 		});
-		expect(request.qs).toEqual({ query: 'Heat', limit: 15 });
+		expect(request.qs).toEqual({ query: 'Heat', limit: 10 });
 	});
 
 	it('sends the media types picked as one list', async () => {
@@ -51,7 +51,7 @@ describe('Catalog: Search', () => {
 			...catalog({ operation: 'search', query: 'Matrix', filters: { mediaTypes: ['movie', 'person'] } }),
 			responses: [{ body: { items: [], next_cursor: null } }],
 		});
-		expect(request.qs).toEqual({ query: 'Matrix', limit: 15, media_type: 'movie,person' });
+		expect(request.qs).toEqual({ query: 'Matrix', limit: 10, media_type: 'movie,person' });
 	});
 
 	it('takes media types as comma-separated text from an expression', async () => {
@@ -59,7 +59,7 @@ describe('Catalog: Search', () => {
 			...catalog({ operation: 'search', query: 'Matrix', filters: { mediaTypes: '={{ "tv, movie" }}' } }),
 			responses: [{ body: { items: [], next_cursor: null } }],
 		});
-		expect(request.qs).toEqual({ query: 'Matrix', limit: 15, media_type: 'tv,movie' });
+		expect(request.qs).toEqual({ query: 'Matrix', limit: 10, media_type: 'tv,movie' });
 	});
 
 	it('sends a Limit of 50, the most search allows, as limit=50', async () => {
@@ -94,9 +94,9 @@ describe('Catalog: Search', () => {
 		expect(output).toEqual([{ id: 'mo_1' }, { id: 'mo_2' }]);
 	});
 
-	it('starts Limit at 15, the most search takes', () => {
+	it('starts Limit at 10, the API default, and allows up to 15', () => {
 		const limit = catalogResource.properties.find((property) => property.name === 'limit');
-		expect(limit?.default).toBe(15);
+		expect(limit?.default).toBe(10);
 		expect(limit?.typeOptions?.maxValue).toBe(15);
 	});
 
@@ -124,7 +124,7 @@ describe('Catalog: Search', () => {
 		});
 		expect(request.qs).toEqual({
 			query: 'heist',
-			limit: 15,
+			limit: 10,
 			certifications: 'PG-13,R',
 			friends: 'watched,loved',
 			genre_match: 'all',
@@ -144,7 +144,7 @@ describe('Catalog: Search', () => {
 			...catalog({ operation: 'search', query: '', filters: { genres: ['ge_9zcts43j'] } }),
 			responses: [{ body: { items: [], next_cursor: null } }],
 		});
-		expect(request.qs).toEqual({ limit: 15, genres: 'ge_9zcts43j' });
+		expect(request.qs).toEqual({ limit: 10, genres: 'ge_9zcts43j' });
 	});
 
 	it('refuses a search with no Query and no filter but Media Types, before sending', async () => {
