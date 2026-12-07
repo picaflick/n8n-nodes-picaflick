@@ -55,12 +55,12 @@ const watchlistRemove: OperationRow = {
 	routes: [{ method: 'DELETE', path: '/users/{user_id}/watchlist/{content_id}', scope: 'watchlist:write' }],
 };
 
-const search: OperationRow = {
-	value: 'search',
-	name: 'Search',
-	action: 'Search the catalog',
-	description: 'Search the catalog',
-	routes: [{ method: 'GET', path: '/search', scope: 'catalog:read' }],
+const shared: OperationRow = {
+	value: 'getShared',
+	name: 'Get Shared',
+	action: 'Get the watchlist titles you share with friends',
+	description: 'Get the watchlist titles you share with friends',
+	routes: [{ method: 'GET', path: '/watchlists/shared', scope: 'watchlist:read' }],
 	pages: true,
 };
 
@@ -120,19 +120,19 @@ describe('requestProblems', () => {
 			pages: true,
 		};
 		const path = '/users/me/shows';
-		expect(requestProblems(getAll, request({ path, qs: { show_ids: 'sh_1' } }))).toEqual([]);
+		expect(requestProblems(getAll, request({ path, qs: { ids: 'sh_1' } }))).toEqual([]);
 		expect(requestProblems(getAll, request({ path, qs: { limit: 50, cursor: 'c' } }))).toEqual([]);
-		expect(requestProblems(getAll, request({ path, qs: { show_ids: 'sh_1', limit: 50, cursor: 'c' } }))).toEqual([
-			expect.stringContaining('sends limit with show_ids'),
-			expect.stringContaining('sends cursor with show_ids'),
+		expect(requestProblems(getAll, request({ path, qs: { ids: 'sh_1', limit: 50, cursor: 'c' } }))).toEqual([
+			expect.stringContaining('sends limit with ids'),
+			expect.stringContaining('sends cursor with ids'),
 		]);
 	});
 
 	it('refuses a request without a required query parameter', () => {
-		expect(requestProblems(search, request({ path: '/search', qs: { limit: 10 } }))).toEqual([
-			expect.stringContaining('leaves out query query'),
+		expect(requestProblems(shared, request({ path: '/watchlists/shared', qs: { limit: 10 } }))).toEqual([
+			expect.stringContaining('leaves out query user_ids'),
 		]);
-		expect(requestProblems(search, request({ path: '/search', qs: { query: 'heat' } }))).toEqual([]);
+		expect(requestProblems(shared, request({ path: '/watchlists/shared', qs: { user_ids: 'us_1' } }))).toEqual([]);
 	});
 
 	it('refuses a body key the route does not take', () => {

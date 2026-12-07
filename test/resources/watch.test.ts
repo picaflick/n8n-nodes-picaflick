@@ -595,10 +595,24 @@ describe('Watch: Update', () => {
 			watch({
 				operation: 'update',
 				watchId: 'wa_4kq7',
-				updateFields: { clearFields: '={{ "rating, contains_spoiler" }}' },
+				updateFields: { clearFields: '={{ "rating, review" }}' },
 			}),
 		);
-		expect(request.body).toEqual({ rating: null, contains_spoiler: null });
+		expect(request.body).toEqual({ rating: null, review: null });
+	});
+
+	// The API refuses contains_spoiler: null; the flag is set to false instead.
+	it('refuses to clear Contains Spoiler, before sending anything', async () => {
+		await expect(
+			route({
+				...watch({
+					operation: 'update',
+					watchId: 'wa_4kq7',
+					updateFields: { clearFields: '={{ "contains_spoiler" }}' },
+				}),
+				responses: [],
+			}),
+		).rejects.toThrow('Clear Fields cannot clear contains_spoiler');
 	});
 
 	it('refuses a field that is both set and cleared, before sending anything', async () => {

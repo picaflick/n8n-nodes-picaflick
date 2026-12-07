@@ -6,9 +6,6 @@
 import type {
 	IDataObject,
 	IDisplayOptions,
-	IExecuteSingleFunctions,
-	IN8nHttpFullResponse,
-	INodeExecutionData,
 	INodeProperties,
 	IHttpRequestOptions,
 	INodePropertyOptions,
@@ -141,27 +138,6 @@ export function singlePage(): Pick<INodePropertyRouting, 'output'> {
 export function deletedOutput(): Pick<INodePropertyRouting, 'output'> {
 	return {
 		output: { postReceive: [{ type: 'set', properties: { value: '={{ { "deleted": true } }}' } }] },
-	};
-}
-
-/**
- * The output of a write the API answers with either a body (200) or nothing
- * (204), such as Update Rewatch, which answers 204 when no run is left: the
- * answer as it is, or `json` when the API sent nothing.
- */
-export function noContentOutput(json: IDataObject): Pick<INodePropertyRouting, 'output'> {
-	return {
-		output: {
-			postReceive: [
-				async function (
-					this: IExecuteSingleFunctions,
-					items: INodeExecutionData[],
-					response: IN8nHttpFullResponse,
-				): Promise<INodeExecutionData[]> {
-					return response.statusCode === 204 ? [{ json: { ...json } }] : items;
-				},
-			],
-		},
 	};
 }
 
@@ -584,14 +560,21 @@ export interface IncludeFieldOptions {
 	 * description adds to say so.
 	 */
 	unless?: { parameter: string; value: string; note: string };
+	/**
+	 * Include groups left out of the field: groups that add to the page, not to
+	 * each record (Person Get Credits' `counts`, Social Activity's
+	 * `people_count`). A list read outputs one item per record, so a page's
+	 * field would never reach an item. Each must be a value the route takes.
+	 */
+	omit?: string[];
 }
 
 /**
  * Include as an option, for an Options collection: the same field as
  * `includeField`, with no display options of its own.
  */
-export function includeOption(route: string): INodeProperties {
-	const field = includeField(route, { resource: '', operations: [] });
+export function includeOption(route: string, options: IncludeFieldOptions = {}): INodeProperties {
+	const field = includeField(route, { resource: '', operations: [] }, options);
 	delete field.displayOptions;
 	return field;
 }
@@ -602,8 +585,12 @@ export function includeOption(route: string): INodeProperties {
  * which those reads rarely need, so it stays collapsed. Get operations and
  * Get Where to Watch keep Include as a field of its own.
  */
-export function includeOptions(route: string, scope: FieldScope): INodeProperties {
-	return optionsCollection(scope, [includeOption(route)]);
+export function includeOptions(
+	route: string,
+	scope: FieldScope,
+	options: IncludeFieldOptions = {},
+): INodeProperties {
+	return optionsCollection(scope, [includeOption(route, options)]);
 }
 
 /**
@@ -616,9 +603,15 @@ export function includeField(
 	scope: FieldScope,
 	options: IncludeFieldOptions = {},
 ): INodeProperties {
-	const values = INCLUDES[route];
-	if (!values) throw new Error(`${route} takes no include`);
-	const { unless } = options;
+	const all = INCLUDES[route];
+	if (!all) throw new Error(`${route} takes no include`);
+	const { unless, omit = [] } = options;
+	for (const value of omit) {
+		if (!all.some((option) => option.value === value)) {
+			throw new Error(`${route} has no include ${value} to leave out`);
+		}
+	}
+	const values = all.filter((option) => !omit.includes(option.value));
 	const description = includeDescription(byName(values).map((value) => value.value));
 	return {
 		displayName: 'Include',
@@ -698,7 +691,7 @@ export function regionOption(description: string = REGION_DESCRIPTION): INodePro
 }
 
 export interface ReturnAllOptions extends FieldScope {
-	/** The route's `limit` maximum from the spec: 100, or 50 for search. The contract test checks it. */
+	/** The route's `limit` maximum from the spec: 100, or 15 for search. The contract test checks it. */
 	max: number;
 	/**
 	 * Turns Return All on by default. Only for a route that pages but answers
@@ -730,21 +723,24 @@ export function returnAllAndLimit(options: ReturnAllOptions): INodeProperties[] 
 		// keeps it, so `cursorPagination` reads Return All's value itself.
 		routing: { operations: { pagination: cursorPagination } },
 	};
+	const limit: INodeProperties = {
+		displayName: 'Limit',
+		name: 'limit',
+		type: 'number',
+		default: 50,
+		typeOptions: { minValue: 1, maxValue: options.max },
+		description: 'Max number of results to return',
+		displayOptions: showFor(options, { ...options.show, returnAll: [false] }),
+		routing: {
+			send: { type: 'query', property: 'limit' },
+			output: SPLIT_ITEMS,
+		},
+	};
 	return [
 		options.returnAllByDefault ? { ...returnAll, default: true } : returnAll,
-		{
-			displayName: 'Limit',
-			name: 'limit',
-			type: 'number',
-			default: 50,
-			typeOptions: { minValue: 1, maxValue: options.max },
-			description: 'Max number of results to return',
-			displayOptions: showFor(options, { ...options.show, returnAll: [false] }),
-			routing: {
-				send: { type: 'query', property: 'limit' },
-				output: SPLIT_ITEMS,
-			},
-		},
+		// 50, n8n's usual Limit, or the route's maximum when that is lower
+		// (search takes at most 15 per page).
+		options.max < 50 ? { ...limit, default: options.max } : limit,
 	];
 }
 
@@ -901,7 +897,7 @@ export interface ListFieldOptions extends FieldScope {
 	name: string;
 	/** The display name: `Item IDs`. */
 	label: string;
-	/** The body property the list is sent as: `item_ids`. */
+	/** The body property the list is sent as: `items`. */
 	property: string;
 	description: string;
 	placeholder: string;

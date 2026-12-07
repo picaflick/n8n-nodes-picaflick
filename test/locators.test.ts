@@ -1,7 +1,8 @@
 /**
  * The resource locators: Movie, Show, Season, Episode, Person, the
  * watchlist's Title, and List Item Add's Movie or Person have By ID and By URL
- * (no From List: an id field takes an id); List has From List and By ID. Each
+ * (no From List: an id field takes an id); List and Show Progress's Run have
+ * From List and By ID. Each
  * mode reaches the route through the harness, whose request check also holds
  * every request to its operation row; the resource tests, which give ids as
  * plain text, show that a workflow saved before the change still runs.
@@ -150,12 +151,28 @@ const list = (resource: string, operation: string, method: string, suffix = '', 
 	urls: URLS.list,
 });
 
+const run = (operation: string, method: string): Case => ({
+	resource: 'showProgress',
+	operation,
+	field: 'runId',
+	byId: 'ru_0001',
+	picaflickId: 'ru_0002',
+	path: (id) => `/users/me/shows/sh_1/runs/${id}`,
+	method,
+	extra: { showId: 'sh_1' },
+	urls: [],
+});
+
+/** The fields with From List: your own records, named by their IDs. */
+const LISTED = ['listId', 'runId'];
+
 const cases: Case[] = [
 	movie('get'),
 	movie('getCredits', '/credits'),
 	movie('getImages', '/images'),
 	movie('getReviewActivity', '/review-activity'),
 	movie('getSimilar', '/similar'),
+	movie('getSocialActivity', '/social-activity'),
 	movie('getVideos', '/videos'),
 	movie('getWhereToWatch', '/where-to-watch'),
 	show('get'),
@@ -167,20 +184,27 @@ const cases: Case[] = [
 	show('getSeason', '/seasons/1'),
 	show('getSeasons', '/seasons'),
 	show('getSimilar', '/similar'),
+	show('getSocialActivity', '/social-activity'),
 	show('getVideos', '/videos'),
 	show('getWhereToWatch', '/where-to-watch'),
 	numbered('season', 'get'),
 	numbered('season', 'getReviewActivity', '/review-activity'),
+	numbered('season', 'getSocialActivity', '/social-activity'),
 	numbered('episode', 'get'),
 	numbered('episode', 'getReviewActivity', '/review-activity'),
+	numbered('episode', 'getSocialActivity', '/social-activity'),
 	person('get'),
 	person('getCredits', '/credits'),
+	progress('addRun', 'POST', '/runs'),
+	{ ...progress('deleteRun', 'DELETE', '/runs/ru_0001'), extra: { runId: 'ru_0001' } },
 	progress('get', 'GET'),
 	progress('getRatings', 'GET', '/ratings'),
 	progress('getRuns', 'GET', '/runs'),
 	progress('startRewatch', 'POST', '/runs'),
 	progress('update', 'PATCH'),
 	progress('updateRewatch', 'PATCH', '/runs/current'),
+	run('updateRewatch', 'PATCH'),
+	run('deleteRun', 'DELETE'),
 	{ ...show('markShowWatched', '/mark-watched'), resource: 'watch', method: 'POST', byId: 'tt0944947' },
 	{ ...numbered('season', 'markSeasonWatched', '/mark-watched'), resource: 'watch', method: 'POST' },
 	watchlist('upsert', 'PUT'),
@@ -208,7 +232,7 @@ async function requestFor(c: Case, value: unknown, items?: Array<Record<string, 
 	return requests[0];
 }
 
-const label = (c: Case) => `${c.resource} ${c.operation}`;
+const label = (c: Case) => `${c.resource} ${c.operation}${c.field === 'runId' ? ' (run)' : ''}`;
 const each = (rows: Case[]) => rows.map((c) => [label(c), c] as const);
 const pathOf = (c: Case, id: string) => c.path(encodeURIComponent(id));
 
@@ -226,7 +250,7 @@ describe('every locator reaches its route in each mode', () => {
 		},
 	);
 
-	it.each(each(cases.filter((c) => c.field === 'listId')))('%s: From List', async (_label, c) => {
+	it.each(each(cases.filter((c) => LISTED.includes(c.field))))('%s: From List', async (_label, c) => {
 		expect((await requestFor(c, locator('list', c.picaflickId))).path).toBe(c.path(c.picaflickId));
 	});
 
@@ -252,7 +276,7 @@ describe('every locator reaches its route in each mode', () => {
 				shown.add(`${resource} ${operation} ${property.name}`);
 			}
 		}
-		expect([...shown].sort()).toEqual(cases.map((c) => `${label(c)} ${c.field}`).sort());
+		expect([...shown].sort()).toEqual(cases.map((c) => `${c.resource} ${c.operation} ${c.field}`).sort());
 	});
 
 	it('refuses an empty id before sending, in every mode', async () => {
@@ -488,7 +512,7 @@ describe('By URL in the editor', () => {
 describe('the locator fields', () => {
 	const modes = (field: INodeProperties) => (field.modes ?? []).map((mode) => mode.name);
 
-	it('are the catalog id fields and List, and nothing else', () => {
+	it('are the catalog id fields, List, and Run, and nothing else', () => {
 		expect(
 			locators.map((p) => `${(p.displayOptions?.show?.resource as string[])[0]}.${p.name}: ${p.displayName}`).sort(),
 		).toEqual([
@@ -501,6 +525,8 @@ describe('the locator fields', () => {
 			'person.personId: Person',
 			'season.seasonId: Season',
 			'show.showId: Show',
+			'showProgress.runId: Run',
+			'showProgress.runId: Run',
 			'showProgress.showId: Show',
 			'watch.seasonId: Season',
 			'watch.showId: Show',
@@ -509,7 +535,7 @@ describe('the locator fields', () => {
 	});
 
 	it('give a catalog id By ID (the default) and By URL, and no From List', () => {
-		for (const field of locators.filter((p) => p.name !== 'listId')) {
+		for (const field of locators.filter((p) => !LISTED.includes(p.name))) {
 			expect(modes(field), field.displayName).toEqual(['id', 'url']);
 			expect(field.default, field.displayName).toEqual({ mode: 'id', value: '' });
 		}
@@ -520,6 +546,16 @@ describe('the locator fields', () => {
 			expect(modes(field)).toEqual(['list', 'id']);
 			expect(field.default).toEqual({ mode: 'list', value: '' });
 		}
+	});
+
+	it('give Run From List and By ID, current by default on Update Run and empty on Delete Run', () => {
+		const runs = locators.filter((p) => p.name === 'runId');
+		expect(runs).toHaveLength(2);
+		for (const field of runs) expect(modes(field)).toEqual(['list', 'id']);
+		const on = (operation: string) =>
+			runs.find((p) => (p.displayOptions?.show?.operation as string[]).includes(operation))?.default;
+		expect(on('updateRewatch')).toEqual({ mode: 'id', value: 'current' });
+		expect(on('deleteRun')).toEqual({ mode: 'list', value: '' });
 	});
 
 	it('read lists for List, and nothing for a catalog id', async () => {
@@ -540,7 +576,7 @@ describe('the locator fields', () => {
 			return sent.sort().join(' ');
 		};
 		expect(await searched(named('listItem', 'listId'))).toBe('/lists /users/me');
-		for (const field of locators.filter((p) => p.name !== 'listId')) {
+		for (const field of locators.filter((p) => !LISTED.includes(p.name))) {
 			expect(field.modes?.some((mode) => mode.typeOptions?.searchListMethod)).toBe(false);
 		}
 	});

@@ -447,8 +447,8 @@ describe('Show: Get Where to Watch', () => {
 	it('outputs the answer as one item', async () => {
 		const { output } = await route({
 			...show({ operation: 'getWhereToWatch', showId: '1399' }),
-			responses: [{ body: { region: 'US', stream: [{ id: 'pv_8' }] } }],
+			responses: [{ body: { region: 'US', stream: [{ id: 'pv_0008' }] } }],
 		});
-		expect(output).toEqual([{ region: 'US', stream: [{ id: 'pv_8' }] }]);
+		expect(output).toEqual([{ region: 'US', stream: [{ id: 'pv_0008' }] }]);
 	});
 });

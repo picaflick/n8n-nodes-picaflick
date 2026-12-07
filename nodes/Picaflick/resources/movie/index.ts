@@ -15,6 +15,7 @@ import {
 	showFor,
 	TRIMMED_OR_NOTHING,
 } from '../../shared/fields';
+import { socialActivityFields } from '../../shared/socialActivity';
 import { movieOperations } from './operations';
 
 const GET_REGION_DESCRIPTION =
@@ -102,6 +103,9 @@ export const movieResource: ResourceModule = {
 				getReviewActivity: {
 					request: { method: 'GET', url: `=/movies/${pathParam('movieId')}/review-activity` },
 				},
+				getSocialActivity: {
+					request: { method: 'GET', url: `=/movies/${pathParam('movieId')}/social-activity` },
+				},
 				getSimilar: { request: { method: 'GET', url: `=/movies/${pathParam('movieId')}/similar` } },
 				getVideos: { request: { method: 'GET', url: `=/movies/${pathParam('movieId')}/videos` } },
 				getWhereToWatch: {
@@ -140,6 +144,7 @@ export const movieResource: ResourceModule = {
 		includeOptions('GET /movies/{movie_id}/review-activity', { resource, operations: ['getReviewActivity'] }),
 		includeOptions('GET /movies/{movie_id}/similar', { resource, operations: ['getSimilar'] }),
 		includeOptions('GET /movies/{movie_id}/videos', { resource, operations: ['getVideos'] }),
+		...socialActivityFields(resource, 'movie'),
 		includeField('GET /movies/{movie_id}/where-to-watch', {
 			resource,
 			operations: ['getWhereToWatch'],

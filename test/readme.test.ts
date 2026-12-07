@@ -56,9 +56,9 @@ describe('the README operations table', () => {
 		expect(table).toBe(renderOperationsTable(rowsFromNode()));
 	});
 
-	it('lists all 66 operations', () => {
-		expect(rowsFromNode()).toHaveLength(66);
-		expect(extractOperationsTable(readme)?.split('\n').filter((line) => line.startsWith('| ')).length).toBe(67);
+	it('lists all 74 operations', () => {
+		expect(rowsFromNode()).toHaveLength(74);
+		expect(extractOperationsTable(readme)?.split('\n').filter((line) => line.startsWith("| ")).length).toBe(75);
 	});
 
 	it('is what the generator builds from docs/operations.md, the spec, and the resource order', () => {

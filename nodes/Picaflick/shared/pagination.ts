@@ -40,8 +40,8 @@ import { describeApiError, header, headersOf, operationContext, sendRequest } fr
 
 /** The page size a Return All asks for: the most the API allows. */
 export const PAGE_SIZE = 100;
-/** Search allows at most 50 per page. */
-export const SEARCH_PAGE_SIZE = 50;
+/** Search allows at most 15 per page. */
+export const SEARCH_PAGE_SIZE = 15;
 /** The most a 429 makes the paginator wait, in seconds, whatever Retry-After says. */
 export const MAX_RATE_LIMIT_WAIT_SECONDS = 60;
 /** The wait when a 429 carries no usable Retry-After, in seconds. */
@@ -60,7 +60,7 @@ interface Page {
 	next_cursor?: string | null;
 }
 
-/** The page size for a request: 50 for search, 100 for everything else. */
+/** The page size for a request: 15 for search, 100 for everything else. */
 export function pageSize(requestOptions: DeclarativeRestApiSettings.ResultOptions): number {
 	const url = String(requestOptions.options.url ?? '');
 	return /^\/search(?:[/?]|$)/.test(url) ? SEARCH_PAGE_SIZE : PAGE_SIZE;

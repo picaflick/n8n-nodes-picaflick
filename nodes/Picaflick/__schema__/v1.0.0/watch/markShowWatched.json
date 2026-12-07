@@ -136,6 +136,9 @@
 								"review": {
 									"type": "string"
 								},
+								"run_id": {
+									"type": "string"
+								},
 								"source": {
 									"type": "string"
 								},

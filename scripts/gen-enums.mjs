@@ -102,8 +102,14 @@ function options(values, description, ordered = false) {
 /** Schemas whose values keep the spec's order: it means something. */
 const ORDERED_SCHEMAS = new Set(['WireWatchlistLevel']);
 
+/**
+ * A parameter's or schema's values, when they are text. A flag the API takes
+ * only as `true` (search's `on_my_services`) has `enum: [true]`: the node
+ * offers it as a boolean, so it has no option list.
+ */
 function enumOf(schema) {
-	return schema?.enum ?? schema?.items?.enum;
+	const values = schema?.enum ?? schema?.items?.enum;
+	return values?.every((value) => typeof value === 'string') ? values : undefined;
 }
 
 function resolve(spec, schema) {

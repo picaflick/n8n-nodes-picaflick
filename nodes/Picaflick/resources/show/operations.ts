@@ -1,4 +1,5 @@
 import type { OperationRow } from '../../shared/operations';
+import { socialActivityRow } from '../../shared/socialActivity';
 
 /**
  * The Show operations. Show has 11, so each description says which IDs it
@@ -60,6 +61,7 @@ export const showOperations: OperationRow[] = [
 		routes: [{ method: 'GET', path: '/shows/{show_id}/review-activity', scope: 'watches:read' }],
 		pages: true,
 	},
+	socialActivityRow('show'),
 	{
 		value: 'getSeason',
 		name: 'Get Season',

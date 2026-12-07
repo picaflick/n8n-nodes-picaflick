@@ -5,7 +5,7 @@ import { PicaflickOAuth2Api } from '../credentials/PicaflickOAuth2Api.credential
 import { DOCS_N8N } from '../nodes/Picaflick/shared/docs';
 import { operations } from '../nodes/Picaflick/shared/operations';
 import { API_BASE, PICAFLICK_ORIGIN } from '../nodes/Picaflick/shared/origin';
-import { specOperation, specScope } from './support/spec';
+import { specOAuthScopes, specOperation, specScope } from './support/spec';
 import lightIcon from '../icons/picaflick.svg?raw';
 import darkIcon from '../icons/picaflick.dark.svg?raw';
 
@@ -129,10 +129,14 @@ describe('Picaflick OAuth2 API credential', () => {
 		}
 	});
 
-	it('asks for every scope the node uses', () => {
-		expect(property(credential.properties, 'scope').default).toBe(
-			'catalog:read watches:write watchlist:write lists:write friends:read profile:write',
-		);
+	// Picaflick's consent screen for an API app offers only the scopes the app
+	// asked for, each as a switch the person can turn off. Asking for all of
+	// them, reads included, lets a person pick read-only access or library
+	// access, which the screen could not offer otherwise.
+	it('asks for every scope the API offers, reads included, so the consent screen can offer each', () => {
+		const asked = String(property(credential.properties, 'scope').default).split(' ');
+		expect(asked).toEqual([...new Set(asked)]);
+		expect([...asked].sort()).toEqual([...specOAuthScopes()].sort());
 	});
 
 	it('tells people on older or plain-http n8n to use a token', () => {

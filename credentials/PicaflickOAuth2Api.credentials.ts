@@ -60,7 +60,11 @@ export class PicaflickOAuth2Api implements ICredentialType {
 			displayName: 'Scope',
 			name: 'scope',
 			type: 'hidden',
-			default: 'catalog:read watches:write watchlist:write lists:write friends:read profile:write',
+			// Every scope the API offers, reads included. The consent screen for an API
+			// app shows only what the app asked for, so a scope left out here could not be
+			// granted, and a read left out could not be picked without its write.
+			default:
+				'catalog:read watches:read watches:write watchlist:read watchlist:write lists:read lists:write library:read library:write profile:read profile:write friends:read',
 		},
 		{
 			displayName: 'Auth URI Query Parameters',

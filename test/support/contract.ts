@@ -37,10 +37,12 @@ export const RETURN_ALL_BY_DEFAULT = new Set(['movie getSimilar', 'show getSimil
 
 /**
  * Non-paging rows that answer `{ items }` but keep the whole answer as one
- * item: an empty answer (every aired episode was already watched) would
- * otherwise output nothing and stop the workflow there.
+ * item. Mark Season and Mark Show Watched: an empty answer (every aired
+ * episode was already watched) would otherwise output nothing and stop the
+ * workflow there. List Item Reorder: its `items` is the stored order, a list
+ * of IDs, not records, so it stays one item.
  */
-export const KEEPS_ITEMS_WHOLE = new Set(['watch markSeasonWatched', 'watch markShowWatched']);
+export const KEEPS_ITEMS_WHOLE = new Set(['listItem reorder', 'watch markSeasonWatched', 'watch markShowWatched']);
 
 function operationEntryFor(
 	row: ResourceOperationRow,
@@ -103,8 +105,8 @@ function hasIdempotencyKeyOption(row: ResourceOperationRow, properties: INodePro
  * The output checks: how a row's answer becomes n8n items. A paging row keeps
  * every page whole for `cursorPagination` (no output step on its Operation
  * entry, and none on a field shown while Return All is on), a 204 write
- * outputs `{ "deleted": true }`, a 200-or-204 write has a function that
- * handles the empty answer, and a one-page `{ items }` answer is split into one
+ * outputs `{ "deleted": true }`, a 200-or-204 write is flagged (none
+ * today), and a one-page `{ items }` answer is split into one
  * item per record.
  */
 export function outputProblems(
@@ -156,9 +158,10 @@ export function outputProblems(
 				problems.push(`${label} answers 204, so its output is deletedOutput()`);
 			}
 		} else if (statuses.includes('204')) {
-			if (!postReceives(routing).some((action) => typeof action === 'function')) {
-				problems.push(`${label} may answer 204, so its output handles that (noContentOutput)`);
-			}
+			// No route answers 200 or 204 today (Update Run, the last, always
+			// answers 200 since the runs rework). Decide what such a row outputs
+			// for the 204 when one appears.
+			problems.push(`${label} may answer 204, and no output handles that`);
 		}
 		const listAnswer = statuses.some((status) =>
 			Boolean(specResponseSchema(operation, status)?.properties?.items),

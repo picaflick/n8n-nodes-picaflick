@@ -130,7 +130,7 @@ const properties: INodeProperties[] = [
 		...scope('reorder'),
 		name: 'itemIds',
 		label: 'Item IDs',
-		property: 'item_ids',
+		property: 'items',
 		entries: 'ids',
 		placeholder: 'e.g. ["lt_4kq7", "lt_4kq8"]',
 		description: 'Every item ID of the list, first to last',
@@ -204,7 +204,7 @@ describe('listField check', () => {
 		operations: ['reorder'],
 		name: 'itemIds',
 		label: 'Item IDs',
-		property: 'item_ids',
+		property: 'items',
 		entries: 'ids',
 		placeholder: 'e.g. ["a"]',
 		description: 'IDs',
@@ -227,7 +227,7 @@ describe('listField check', () => {
 
 	it('maps the list after the shared checks, with the workflow time zone', async () => {
 		const { requests } = await runChecked('a, b');
-		expect(requests[0].body).toEqual({ item_ids: ['a@UTC', 'b@UTC'] });
+		expect(requests[0].body).toEqual({ items: ['a@UTC', 'b@UTC'] });
 	});
 
 	it('refuses what the check throws, before anything is sent', async () => {
@@ -238,7 +238,7 @@ describe('listField check', () => {
 describe('listField inside n8n', () => {
 	it('sends the IDs as a list in the body', async () => {
 		const { requests } = await run({ operation: 'reorder', itemIds: '["lt_1", "lt_2"]' });
-		expect(requests[0].body).toEqual({ item_ids: ['lt_1', 'lt_2'] });
+		expect(requests[0].body).toEqual({ items: ['lt_1', 'lt_2'] });
 	});
 
 	it('takes the list from an expression, as after an Aggregate node', async () => {

@@ -1,51 +1,16 @@
-import type { INodeProperties } from 'n8n-workflow';
 import type { ResourceModule } from '../types';
-import { MEDIA_TYPES, QUERY_ENUMS } from '../../generated/enums';
+import { QUERY_ENUMS } from '../../generated/enums';
 import {
 	catalogIdField,
-	commaListValue,
 	includeField,
 	operationOption,
 	optionsCollection,
 	pathParam,
 	returnAllAndLimit,
-	showFor,
+	singlePage,
 } from '../../shared/fields';
 import { catalogOperations } from './operations';
-
-const resource = 'catalog';
-
-const searchQuery: INodeProperties = {
-	displayName: 'Query',
-	name: 'query',
-	type: 'string',
-	required: true,
-	default: '',
-	placeholder: 'e.g. The Matrix',
-	description: 'The text to search for in titles and names, between 1 and 200 characters',
-	displayOptions: showFor({ resource, operations: ['search'] }),
-	routing: { send: { type: 'query', property: 'query', value: '={{ String($value ?? "").trim() }}' } },
-};
-
-const searchFilters: INodeProperties = {
-	displayName: 'Filters',
-	name: 'filters',
-	type: 'collection',
-	placeholder: 'Add Filter',
-	default: {},
-	displayOptions: showFor({ resource, operations: ['search'] }),
-	options: [
-		{
-			displayName: 'Media Types',
-			name: 'mediaTypes',
-			type: 'multiOptions',
-			options: MEDIA_TYPES['GET /search'],
-			default: [],
-			description: 'Only movies, shows, or people. From an expression, give any of movie, tv, and person, separated by commas. Left empty, all three are returned.',
-			routing: { send: { type: 'query', property: 'media_type', value: commaListValue() } },
-		},
-	],
-};
+import { resource, searchFilters, searchQuery } from './search';
 
 /** Look Up ID reads any kind of catalog id, in any form. */
 const lookUpIdField = catalogIdField({
@@ -84,14 +49,15 @@ export const catalogResource: ResourceModule = {
 			{
 				search: { request: { method: 'GET', url: '/search' } },
 				lookUpId: { request: { method: 'GET', url: `=/ids/${pathParam('id')}` } },
+				getGenres: { request: { method: 'GET', url: '/genres' }, ...singlePage() },
 			},
 			'search',
-			// Search before Look Up ID, by common use, not by name; every other
-			// resource sorts its operations.
+			// Search, Look Up ID, then Get Genres, by common use, not by name; every
+			// other resource sorts its operations.
 			'rows',
 		),
 		searchQuery,
-		...returnAllAndLimit({ resource, operations: ['search'], max: 50 }),
+		...returnAllAndLimit({ resource, operations: ['search'], max: 15 }),
 		searchFilters,
 		lookUpIdField,
 		includeField('GET /ids/{id}', { resource, operations: ['lookUpId'] }),

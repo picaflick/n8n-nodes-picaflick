@@ -13,6 +13,7 @@ import {
 	pathIdDescription,
 	showFor,
 	TEXT_OR_NOTHING,
+	TRIMMED_OR_NOTHING,
 } from '../../shared/fields';
 
 export const resource = 'watch';
@@ -72,6 +73,24 @@ export const runModeField: INodeProperties = {
 	hint: docsHint(DOCS_RUNS),
 	routing: { send: { type: 'body', property: 'run_mode' } },
 };
+
+/**
+ * Run ID, in Additional Fields of the episode writes: a past run of the show to
+ * log into, rather than the current one. A run ID belongs to one show, so it
+ * is text: there is no list to pick from before the show is known.
+ */
+export function runIdField(description: string): INodeProperties {
+	return {
+		displayName: 'Run ID',
+		name: 'runId',
+		type: 'string',
+		default: '',
+		placeholder: 'e.g. ru_7k2m',
+		description,
+		hint: docsHint(DOCS_RUNS),
+		routing: { send: { type: 'body', property: 'run_id', value: TRIMMED_OR_NOTHING } },
+	};
+}
 
 export const containsSpoilerField: INodeProperties = {
 	displayName: 'Contains Spoiler',

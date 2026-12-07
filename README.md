@@ -271,6 +271,7 @@ Every operation, with the scope its credential needs. Operations that read anoth
 |  | Get Images | Get a movie's images | `catalog:read` |
 |  | Get Review Activity | Get the reviews of a movie | `watches:read` |
 |  | Get Similar | Get movies similar to a movie | `catalog:read` |
+|  | Get Social Activity | Get what you and your friends did with a movie | `watches:read` |
 |  | Get Videos | Get a movie's videos | `catalog:read` |
 |  | Get Where to Watch | Get where a movie streams | `catalog:read` |
 | **Show** | Get | Get a show | `catalog:read` |
@@ -282,6 +283,7 @@ Every operation, with the scope its credential needs. Operations that read anoth
 |  | Get Season | Get a season of a show | `catalog:read` |
 |  | Get Seasons | Get a show's seasons | `catalog:read` |
 |  | Get Similar | Get shows similar to a show | `catalog:read` |
+|  | Get Social Activity | Get what you and your friends did with a show | `watches:read` |
 |  | Get Videos | Get a show's videos | `catalog:read` |
 |  | Get Where to Watch | Get where a show streams | `catalog:read` |
 | **Watch** | Create | Log a watch of a movie, show, season, or episode | `watches:write` |
@@ -292,6 +294,7 @@ Every operation, with the scope its credential needs. Operations that read anoth
 |  | Get Review Comments | Get the comments on a watch's review | `watches:read` |
 |  | Mark Season Watched | Mark a season watched | `watches:write` |
 |  | Mark Show Watched | Mark a show watched | `watches:write` |
+|  | Move to Run | Move an episode watch to another run of its show | `watches:write` |
 |  | Update | Update a watch | `watches:write` |
 | **Watchlist** | Create or Update | Create or update a watchlist entry for a movie or show | `watchlist:write` |
 |  | Get Many | Get many watchlist entries | `watchlist:read` |
@@ -300,6 +303,7 @@ Every operation, with the scope its credential needs. Operations that read anoth
 |  | Restore | Restore a movie or show to your watchlist | `watchlist:write` |
 | **Catalog** | Search | Search for movies, shows, and people | `catalog:read` |
 |  | Look Up ID | Look up an IMDb, TMDB, TVDB, or Picaflick ID | `catalog:read` |
+|  | Get Genres | Get the genres you can search by | `catalog:read` |
 | **List** | Create | Create a list | `lists:write` |
 |  | Delete | Delete a list | `lists:write` |
 |  | Get | Get a list | `lists:read` |
@@ -312,17 +316,21 @@ Every operation, with the scope its credential needs. Operations that read anoth
 |  | Get Many | Get many list items | `lists:read` |
 |  | Reorder | Reorder the items of a list | `lists:write` |
 |  | Update | Update a list item | `lists:write` |
-| **Show Progress** | Get | Get a user's progress on a show | `watches:read` |
+| **Show Progress** | Add Run | Add a past run of a show | `watches:write` |
+|  | Delete Run | Delete a run of a show | `watches:write` |
+|  | Get | Get a user's progress on a show | `watches:read` |
 |  | Get Many | Get many of a user's shows and their progress | `watches:read` |
 |  | Get Ratings | Get a user's ratings of a show | `watches:read` |
-|  | Get Runs | Get a user's runs and rewatches of a show | `watches:read` |
-|  | Start Rewatch | Start a rewatch of a show | `watches:write` |
+|  | Get Runs | Get a user's runs of a show | `watches:read` |
+|  | Start Over | Start a show over | `watches:write` |
 |  | Update | Update the follow level of your progress on a show | `watches:write` |
-|  | Update Rewatch | Stop, resume, or complete a rewatch of a show | `watches:write` |
+|  | Update Run | Stop, resume, or switch a run of a show | `watches:write` |
 | **Season** | Get | Get a season | `catalog:read` |
 |  | Get Review Activity | Get the reviews of a season | `watches:read` |
+|  | Get Social Activity | Get what you and your friends did with a season | `watches:read` |
 | **Episode** | Get | Get an episode | `catalog:read` |
 |  | Get Review Activity | Get the reviews of an episode | `watches:read` |
+|  | Get Social Activity | Get what you and your friends did with an episode | `watches:read` |
 | **Person** | Get | Get a person | `catalog:read` |
 |  | Get Credits | Get a person's credits | `catalog:read` |
 | **User** | Get | Get a user | `profile:read` or `friends:read` |

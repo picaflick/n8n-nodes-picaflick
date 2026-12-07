@@ -20,10 +20,10 @@ import {
 /**
  * Query parameters the API refuses together, which the spec does not say.
  * `GET /users/{user_id}/shows` answers 400 invalid_parameter, "limit does not
- * go with show_ids, which is never paged", and the same for cursor.
+ * go with ids, which is never paged", and the same for cursor.
  */
 export const EXCLUSIVE_QUERY: Record<string, Array<{ parameter: string; refuses: string[] }>> = {
-	'GET /users/{user_id}/shows': [{ parameter: 'show_ids', refuses: ['limit', 'cursor'] }],
+	'GET /users/{user_id}/shows': [{ parameter: 'ids', refuses: ['limit', 'cursor'] }],
 };
 
 function templatePattern(path: string): RegExp {

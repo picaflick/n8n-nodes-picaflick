@@ -72,6 +72,14 @@ export const watchOperations: OperationRow[] = [
 		keyed: true,
 	},
 	{
+		value: 'moveToRun',
+		name: 'Move to Run',
+		action: 'Move an episode watch to another run of its show',
+		description:
+			"Move your episode watch or skip to another of your runs of the show, by the watch's ID and the run's ID. Outputs one item, the watch.",
+		routes: [{ method: 'PATCH', path: '/watches/{watch_id}', scope: 'watches:write' }],
+	},
+	{
 		value: 'update',
 		name: 'Update',
 		action: 'Update a watch',

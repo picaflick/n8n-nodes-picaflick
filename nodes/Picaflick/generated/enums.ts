@@ -33,6 +33,13 @@ export const INCLUDES: Record<string, EnumOption[]> = {
 		{ name: 'First Comments', value: 'first_comments' },
 		{ name: 'Reactions', value: 'reactions' },
 	],
+	'GET /episodes/{episode_id}/social-activity': [
+		{ name: 'First Comments', value: 'first_comments' },
+		{ name: 'My Latest Watch', value: 'my_latest_watch' },
+		{ name: 'People Count', value: 'people_count' },
+		{ name: 'Reactions', value: 'reactions' },
+		{ name: 'User', value: 'user' },
+	],
 	'GET /ids/{id}': [
 		{ name: 'External IDs', value: 'external_ids' },
 	],
@@ -61,6 +68,13 @@ export const INCLUDES: Record<string, EnumOption[]> = {
 	'GET /movies/{movie_id}/similar': [
 		{ name: 'Content', value: 'content' },
 	],
+	'GET /movies/{movie_id}/social-activity': [
+		{ name: 'First Comments', value: 'first_comments' },
+		{ name: 'My Latest Watch', value: 'my_latest_watch' },
+		{ name: 'People Count', value: 'people_count' },
+		{ name: 'Reactions', value: 'reactions' },
+		{ name: 'User', value: 'user' },
+	],
 	'GET /movies/{movie_id}/videos': [
 		{ name: 'Total Count', value: 'total_count' },
 	],
@@ -74,6 +88,8 @@ export const INCLUDES: Record<string, EnumOption[]> = {
 	],
 	'GET /people/{person_id}/credits': [
 		{ name: 'Content', value: 'content' },
+		{ name: 'Counts', value: 'counts' },
+		{ name: 'Total Count', value: 'total_count' },
 	],
 	'GET /seasons/{season_id}': [
 		{ name: 'Episodes', value: 'episodes' },
@@ -88,6 +104,13 @@ export const INCLUDES: Record<string, EnumOption[]> = {
 	'GET /seasons/{season_id}/review-activity': [
 		{ name: 'First Comments', value: 'first_comments' },
 		{ name: 'Reactions', value: 'reactions' },
+	],
+	'GET /seasons/{season_id}/social-activity': [
+		{ name: 'First Comments', value: 'first_comments' },
+		{ name: 'My Latest Watch', value: 'my_latest_watch' },
+		{ name: 'People Count', value: 'people_count' },
+		{ name: 'Reactions', value: 'reactions' },
+		{ name: 'User', value: 'user' },
 	],
 	'GET /shows/{show_id}': [
 		{ name: 'Details', value: 'details' },
@@ -132,6 +155,13 @@ export const INCLUDES: Record<string, EnumOption[]> = {
 	],
 	'GET /shows/{show_id}/similar': [
 		{ name: 'Content', value: 'content' },
+	],
+	'GET /shows/{show_id}/social-activity': [
+		{ name: 'First Comments', value: 'first_comments' },
+		{ name: 'My Latest Watch', value: 'my_latest_watch' },
+		{ name: 'People Count', value: 'people_count' },
+		{ name: 'Reactions', value: 'reactions' },
+		{ name: 'User', value: 'user' },
 	],
 	'GET /shows/{show_id}/videos': [
 		{ name: 'Total Count', value: 'total_count' },
@@ -196,6 +226,19 @@ export const MEDIA_TYPES: Record<string, EnumOption[]> = {
 
 /** Every other query parameter with fixed values, by route, then parameter name. */
 export const QUERY_ENUMS: Record<string, Record<string, EnumOption[]>> = {
+	'GET /episodes/{episode_id}/social-activity': {
+		type: [
+			{ name: 'Watch', value: 'watch', description: 'A watch, or on an episode a skip' },
+		],
+		from: [
+			{
+				name: 'Friends',
+				value: 'friends',
+				description: 'The events of the caller\'s friends',
+			},
+			{ name: 'Me', value: 'me', description: 'The caller\'s own events' },
+		],
+	},
 	'GET /ids/{id}': {
 		kind: [
 			{ name: 'Episode', value: 'episode', description: 'An episode of a show' },
@@ -222,10 +265,51 @@ export const QUERY_ENUMS: Record<string, Record<string, EnumOption[]>> = {
 			{ name: 'Poster', value: 'poster', description: 'The upright poster' },
 		],
 	},
+	'GET /movies/{movie_id}/social-activity': {
+		type: [
+			{
+				name: 'List Add',
+				value: 'list_add',
+				description: 'Someone added the movie to a list',
+			},
+			{ name: 'Watch', value: 'watch', description: 'A watch, or on an episode a skip' },
+			{
+				name: 'Watchlist Add',
+				value: 'watchlist_add',
+				description: 'Someone added the title to their watchlist',
+			},
+			{
+				name: 'Watchlist Removal',
+				value: 'watchlist_removal',
+				description: 'Someone took the title off their watchlist',
+			},
+		],
+		from: [
+			{
+				name: 'Friends',
+				value: 'friends',
+				description: 'The events of the caller\'s friends',
+			},
+			{ name: 'Me', value: 'me', description: 'The caller\'s own events' },
+		],
+	},
 	'GET /people/{person_id}/credits': {
 		credit_type: [
 			{ name: 'Cast', value: 'cast', description: 'Parts played on screen' },
 			{ name: 'Crew', value: 'crew', description: 'Jobs behind the camera' },
+		],
+		appearances: [
+			{
+				name: 'Exclude',
+				value: 'exclude',
+				description: 'Leaves those titles out, and leaves the appearance roles off the titles listed',
+			},
+			{
+				name: 'Include',
+				value: 'include',
+				description: 'Lists every title, each title and role flagged by is_appearance',
+			},
+			{ name: 'Only', value: 'only', description: 'Lists only those titles' },
 		],
 		sort: [
 			{
@@ -252,6 +336,51 @@ export const QUERY_ENUMS: Record<string, Record<string, EnumOption[]>> = {
 			{ name: 'Title (Descending)', value: '-title', description: 'By title, descending' },
 		],
 	},
+	'GET /search': {
+		genre_match: [
+			{ name: 'All', value: 'all', description: 'A title needs every one' },
+			{ name: 'Any', value: 'any', description: 'A title needs one of them' },
+		],
+		certifications: [
+			{ name: 'G', value: 'G' },
+			{ name: 'NC-17', value: 'NC-17' },
+			{ name: 'PG', value: 'PG' },
+			{ name: 'PG-13', value: 'PG-13' },
+			{ name: 'R', value: 'R' },
+			{ name: 'TV-14', value: 'TV-14' },
+			{ name: 'TV-G', value: 'TV-G' },
+			{ name: 'TV-MA', value: 'TV-MA' },
+			{ name: 'TV-PG', value: 'TV-PG' },
+			{ name: 'TV-Y', value: 'TV-Y' },
+			{ name: 'TV-Y7', value: 'TV-Y7' },
+		],
+		friends: [
+			{
+				name: 'Loved',
+				value: 'loved',
+				description: 'A friend\'s latest rating is 8 or more',
+			},
+			{
+				name: 'Want to Watch',
+				value: 'want_to_watch',
+				description: 'A friend has it on their watchlist. An entry stops counting once they watch the title, when you can see their watch history.',
+			},
+			{ name: 'Watched', value: 'watched', description: 'A friend watched it' },
+		],
+	},
+	'GET /seasons/{season_id}/social-activity': {
+		type: [
+			{ name: 'Watch', value: 'watch', description: 'A watch, or on an episode a skip' },
+		],
+		from: [
+			{
+				name: 'Friends',
+				value: 'friends',
+				description: 'The events of the caller\'s friends',
+			},
+			{ name: 'Me', value: 'me', description: 'The caller\'s own events' },
+		],
+	},
 	'GET /shows/{show_id}/credits': {
 		credit_type: [
 			{ name: 'Cast', value: 'cast', description: 'Parts played on screen' },
@@ -267,6 +396,29 @@ export const QUERY_ENUMS: Record<string, Record<string, EnumOption[]>> = {
 			},
 			{ name: 'Logo', value: 'logo', description: 'The title written as a logo' },
 			{ name: 'Poster', value: 'poster', description: 'The upright poster' },
+		],
+	},
+	'GET /shows/{show_id}/social-activity': {
+		type: [
+			{ name: 'Watch', value: 'watch', description: 'A watch, or on an episode a skip' },
+			{
+				name: 'Watchlist Add',
+				value: 'watchlist_add',
+				description: 'Someone added the title to their watchlist',
+			},
+			{
+				name: 'Watchlist Removal',
+				value: 'watchlist_removal',
+				description: 'Someone took the title off their watchlist',
+			},
+		],
+		from: [
+			{
+				name: 'Friends',
+				value: 'friends',
+				description: 'The events of the caller\'s friends',
+			},
+			{ name: 'Me', value: 'me', description: 'The caller\'s own events' },
 		],
 	},
 	'GET /users/{user_id}/watches': {
@@ -310,6 +462,14 @@ export const SCHEMA_ENUMS: Record<string, EnumOption[]> = {
 		{ name: 'Cast', value: 'cast', description: 'Played a part' },
 		{ name: 'Crew', value: 'crew', description: 'Worked behind the camera' },
 	],
+	EntryRemovalReason: [
+		{
+			name: 'Merge',
+			value: 'merge',
+			description: 'The title had two copies in the catalog that were merged into one, and the person had both on their watchlist. This copy\'s entry was retired. The other copy\'s entry stays.',
+		},
+		{ name: 'User', value: 'user', description: 'The person took it off' },
+	],
 	EntryStatus: [
 		{ name: 'Active', value: 'active', description: 'On the watchlist' },
 		{
@@ -333,6 +493,10 @@ export const SCHEMA_ENUMS: Record<string, EnumOption[]> = {
 			description: 'The caller asked to be friends and is waiting',
 		},
 		{ name: 'Self', value: 'self', description: 'The user is the caller' },
+	],
+	GenreKind: [
+		{ name: 'Movie', value: 'movie', description: 'Movies' },
+		{ name: 'Show', value: 'show', description: 'TV shows' },
 	],
 	HomeScreenTab: [
 		{ name: 'Activity', value: 'activity', description: 'The activity feed' },
@@ -496,6 +660,19 @@ export const SCHEMA_ENUMS: Record<string, EnumOption[]> = {
 		{ name: 'Season', value: 'season', description: 'A season of a show' },
 		{ name: 'Show', value: 'show', description: 'A show' },
 	],
+	RunBegan: [
+		{ name: 'Added', value: 'added', description: 'The person added it as history' },
+		{
+			name: 'First Log',
+			value: 'first_log',
+			description: 'The person\'s first watch of the show made it',
+		},
+		{
+			name: 'Start Over',
+			value: 'start_over',
+			description: 'The person started the show again',
+		},
+	],
 	RunMode: [
 		{
 			name: 'Keep Stopped',
@@ -506,30 +683,39 @@ export const SCHEMA_ENUMS: Record<string, EnumOption[]> = {
 	],
 	RunStatus: [
 		{
-			name: 'Active',
-			value: 'active',
-			description: 'Under way. Only the latest run can be.',
+			name: 'Caught Up',
+			value: 'caught_up',
+			description: 'The current run, holding every aired episode of a show that is still airing',
 		},
 		{
-			name: 'Completed',
-			value: 'completed',
-			description: 'Every aired episode was watched or skipped',
+			name: 'Finished',
+			value: 'finished',
+			description: 'The current run holds every aired episode of a show that has ended, or a past run holds every episode aired by the day of its last dated watch (by every episode aired now when no watch in it is dated)',
 		},
-		{ name: 'Stopped', value: 'stopped', description: 'Stopped before the end' },
 		{
-			name: 'Superseded',
-			value: 'superseded',
-			description: 'A later run started before this one ended',
+			name: 'Stopped',
+			value: 'stopped',
+			description: 'The person stopped the current run, or a past run is not finished',
+		},
+		{
+			name: 'Watching',
+			value: 'watching',
+			description: 'The current run, with aired episodes it does not hold yet',
 		},
 	],
 	SetRunStatus: [
-		{ name: 'Active', value: 'active', description: 'Picks the run up again' },
 		{
-			name: 'Completed',
-			value: 'completed',
-			description: 'Ends the run. A run with aired episodes left is stopped instead.',
+			name: 'Caught Up',
+			value: 'caught_up',
+			description: 'Refused. It comes from logging the aired episodes.',
+		},
+		{
+			name: 'Finished',
+			value: 'finished',
+			description: 'Refused. It comes from logging every episode of an ended show.',
 		},
 		{ name: 'Stopped', value: 'stopped', description: 'Stops the run' },
+		{ name: 'Watching', value: 'watching', description: 'Picks the run up again' },
 	],
 	ShowRating: [
 		{
@@ -598,6 +784,11 @@ export const SCHEMA_ENUMS: Record<string, EnumOption[]> = {
 			name: 'Picaflick UI',
 			value: 'picaflick_ui',
 			description: 'Logged in the Picaflick app or website',
+		},
+		{
+			name: 'Tvtime Import',
+			value: 'tvtime_import',
+			description: 'Brought in by a TV Time import',
 		},
 	],
 	TitleType: [

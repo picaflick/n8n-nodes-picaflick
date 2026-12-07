@@ -95,10 +95,25 @@ describe('cursorPagination', () => {
 		}
 	});
 
-	it('asks search for pages of 50', async () => {
+	it('asks search for pages of 15', async () => {
 		const { context, sent } = fakePaging([{ items: [], next_cursor: null }]);
 		await cursorPagination.call(context, options('/search', { query: 'dune' }));
-		expect(sent[0]).toEqual({ query: 'dune', limit: 50 });
+		expect(sent[0]).toEqual({ query: 'dune', limit: 15 });
+	});
+
+	// Search leaves out titles not fetched in time, so a page can be short and
+	// still have more after it.
+	it('follows the cursor after a search page shorter than its limit', async () => {
+		const { context, sent } = fakePaging([
+			{ items: [{ id: 1 }, { id: 2 }], next_cursor: 'c2' },
+			{ items: [{ id: 3 }], next_cursor: null },
+		]);
+		const items = await cursorPagination.call(context, options('/search', { query: 'dune' }));
+		expect(sent).toEqual([
+			{ query: 'dune', limit: 15 },
+			{ query: 'dune', limit: 15, cursor: 'c2' },
+		]);
+		expect(items.map((item) => item.json.id)).toEqual([1, 2, 3]);
 	});
 
 	it('waits out a 429 with Retry-After: 2 once, for 2 seconds, and loses no page', async () => {
@@ -213,8 +228,8 @@ describe('rateLimitWaitSeconds', () => {
 });
 
 describe('pageSize', () => {
-	it('is 50 for search and 100 for the rest', () => {
-		expect(pageSize(options('/search'))).toBe(50);
+	it('is 15 for search and 100 for the rest', () => {
+		expect(pageSize(options('/search'))).toBe(15);
 		expect(pageSize(options('/searches'))).toBe(100);
 		expect(pageSize(options('/users/me/watches'))).toBe(100);
 	});

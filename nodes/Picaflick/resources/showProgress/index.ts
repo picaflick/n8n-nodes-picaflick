@@ -1,12 +1,12 @@
 import type { INodeProperties } from 'n8n-workflow';
 import type { ResourceModule } from '../types';
 import { SCHEMA_ENUMS } from '../../generated/enums';
-import { DOCS_CATALOG_IDS, DOCS_RUNS, docsHint } from '../../shared/docs';
+import { DOCS_CATALOG_IDS, docsHint } from '../../shared/docs';
 import {
 	catalogIdField,
 	commaListValue,
+	deletedOutput,
 	idempotencyOption,
-	noContentOutput,
 	operationOption,
 	pathParam,
 	returnAllAndLimit,
@@ -15,8 +15,7 @@ import {
 	userIdField,
 } from '../../shared/fields';
 import { showProgressOperations } from './operations';
-
-const resource = 'showProgress';
+import { addRunFields, changeField, resource, runField } from './runs';
 
 /** A read's show, under the user it reads. */
 const readUrl = (rest = '') => `=/users/${pathParam('userId')}/shows/${pathParam('showId')}${rest}`;
@@ -68,7 +67,7 @@ const showIds: INodeProperties = {
 	displayOptions: showFor({ resource, operations: ['getAll'] }, { shows: ['specific'] }),
 	// Return All is hidden for Specific Shows, so this output step never meets a page.
 	routing: {
-		send: { type: 'query', property: 'show_ids', value: commaListValue() },
+		send: { type: 'query', property: 'ids', value: commaListValue() },
 		...singlePage(),
 	},
 };
@@ -85,20 +84,6 @@ const followLevel: INodeProperties = {
 	routing: { send: { type: 'body', property: 'follow_level' } },
 };
 
-const runStatus: INodeProperties = {
-	displayName: 'Status',
-	name: 'status',
-	type: 'options',
-	options: SCHEMA_ENUMS.SetRunStatus,
-	default: 'stopped',
-	required: true,
-	description:
-		'What to do with your latest run of the show. Active picks a stopped run up again. Stopped stops the run where it is, and stopping a rewatch you just started, with nothing watched in it yet, undoes it: the answer is then the run before it, or no_run_left when no run is left. Completed ends the run, or stops it instead when aired episodes are left.',
-	hint: docsHint(DOCS_RUNS),
-	displayOptions: showFor({ resource, operations: ['updateRewatch'] }),
-	routing: { send: { type: 'body', property: 'status' } },
-};
-
 export const showProgressResource: ResourceModule = {
 	value: resource,
 	name: 'Show Progress',
@@ -108,15 +93,25 @@ export const showProgressResource: ResourceModule = {
 			resource,
 			showProgressOperations,
 			{
+				addRun: {
+					request: { method: 'POST', url: writeUrl('/runs'), body: { is_current: false } },
+				},
+				deleteRun: {
+					request: { method: 'DELETE', url: writeUrl(`/runs/${pathParam('runId')}`) },
+					...deletedOutput(),
+				},
 				get: { request: { method: 'GET', url: readUrl() } },
 				getAll: { request: { method: 'GET', url: `=/users/${pathParam('userId')}/shows` } },
 				getRatings: { request: { method: 'GET', url: readUrl('/ratings') } },
 				getRuns: { request: { method: 'GET', url: readUrl('/runs') }, ...singlePage() },
-				startRewatch: { request: { method: 'POST', url: writeUrl('/runs') } },
+				// Start Over: a new current run with nothing in it yet.
+				startRewatch: {
+					request: { method: 'POST', url: writeUrl('/runs'), body: { is_current: true } },
+				},
 				update: { request: { method: 'PATCH', url: writeUrl() } },
+				// Update Run: Change sends its body (runs.ts).
 				updateRewatch: {
-					request: { method: 'PATCH', url: writeUrl('/runs/current') },
-					...noContentOutput({ no_run_left: true }),
+					request: { method: 'PATCH', url: writeUrl(`/runs/${pathParam('runId')}`) },
 				},
 			},
 			'get',
@@ -130,7 +125,16 @@ export const showProgressResource: ResourceModule = {
 		}),
 		catalogIdField({
 			resource,
-			operations: ['get', 'getRatings', 'getRuns', 'startRewatch', 'update', 'updateRewatch'],
+			operations: [
+				'addRun',
+				'deleteRun',
+				'get',
+				'getRatings',
+				'getRuns',
+				'startRewatch',
+				'update',
+				'updateRewatch',
+			],
 			name: 'showId',
 			label: 'Show ID',
 			kind: 'show',
@@ -138,7 +142,10 @@ export const showProgressResource: ResourceModule = {
 		...allShowsPaging,
 		showIds,
 		followLevel,
-		runStatus,
-		idempotencyOption({ resource, operations: ['startRewatch', 'updateRewatch'] }),
+		runField('updateRewatch'),
+		changeField,
+		runField('deleteRun'),
+		...addRunFields,
+		idempotencyOption({ resource, operations: ['addRun', 'deleteRun', 'startRewatch', 'updateRewatch'] }),
 	],
 };

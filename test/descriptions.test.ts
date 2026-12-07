@@ -33,10 +33,10 @@ const ORDERED_OPTION_FIELDS = new Set(['authentication', 'resource']);
 const WATCHLIST_ORDER = WATCHLIST_LEVELS.map((level) => level.value).join(',');
 
 /**
- * Catalog's operations: Search before Look Up ID, by common use. Every other
+ * Catalog's operations: Search, Look Up ID, then Get Genres, by common use. Every other
  * resource's operations are sorted by name.
  */
-const CATALOG_OPERATIONS = ['Search', 'Look Up ID'];
+const CATALOG_OPERATIONS = ['Search', 'Look Up ID', 'Get Genres'];
 
 function isCatalogOperations(entry: INodeProperties, names: string[]): boolean {
 	const resources = entry.displayOptions?.show?.resource as string[] | undefined;

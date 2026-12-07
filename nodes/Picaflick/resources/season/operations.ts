@@ -1,4 +1,5 @@
 import type { OperationRow } from '../../shared/operations';
+import { socialActivityRow } from '../../shared/socialActivity';
 
 export const seasonOperations: OperationRow[] = [
 	{
@@ -16,4 +17,5 @@ export const seasonOperations: OperationRow[] = [
 		routes: [{ method: 'GET', path: '/seasons/{season_id}/review-activity', scope: 'watches:read' }],
 		pages: true,
 	},
+	socialActivityRow('season'),
 ];

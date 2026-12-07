@@ -7,10 +7,10 @@ const catalog = (parameters: Record<string, unknown>) => ({
 });
 
 describe('Catalog: the Operation option', () => {
-	// Search before Look Up ID, by common use.
-	it('lists Search first, then Look Up ID, with Search as default', () => {
+	// Search, Look Up ID, then Get Genres, by common use.
+	it('lists Search first, then Look Up ID and Get Genres, with Search as default', () => {
 		const operation = catalogResource.properties.find((property) => property.name === 'operation');
-		expect(operation?.options?.map((option) => option.name)).toEqual(['Search', 'Look Up ID']);
+		expect(operation?.options?.map((option) => option.name)).toEqual(['Search', 'Look Up ID', 'Get Genres']);
 		expect(operation?.default).toBe('search');
 	});
 });
@@ -34,7 +34,7 @@ describe('Catalog: Search', () => {
 			...catalog({ operation: 'search', query: '  Matrix ' }),
 			responses: [{ body: { items: [], next_cursor: null } }],
 		});
-		expect(request.qs).toEqual({ query: 'Matrix', limit: 50 });
+		expect(request.qs).toEqual({ query: 'Matrix', limit: 15 });
 	});
 
 	it('takes the search text from the input item', async () => {
@@ -43,7 +43,7 @@ describe('Catalog: Search', () => {
 			items: [{ title: 'Heat' }],
 			responses: [{ body: { items: [], next_cursor: null } }],
 		});
-		expect(request.qs).toEqual({ query: 'Heat', limit: 50 });
+		expect(request.qs).toEqual({ query: 'Heat', limit: 15 });
 	});
 
 	it('sends the media types picked as one list', async () => {
@@ -51,7 +51,7 @@ describe('Catalog: Search', () => {
 			...catalog({ operation: 'search', query: 'Matrix', filters: { mediaTypes: ['movie', 'person'] } }),
 			responses: [{ body: { items: [], next_cursor: null } }],
 		});
-		expect(request.qs).toEqual({ query: 'Matrix', limit: 50, media_type: 'movie,person' });
+		expect(request.qs).toEqual({ query: 'Matrix', limit: 15, media_type: 'movie,person' });
 	});
 
 	it('takes media types as comma-separated text from an expression', async () => {
@@ -59,21 +59,21 @@ describe('Catalog: Search', () => {
 			...catalog({ operation: 'search', query: 'Matrix', filters: { mediaTypes: '={{ "tv, movie" }}' } }),
 			responses: [{ body: { items: [], next_cursor: null } }],
 		});
-		expect(request.qs).toEqual({ query: 'Matrix', limit: 50, media_type: 'tv,movie' });
+		expect(request.qs).toEqual({ query: 'Matrix', limit: 15, media_type: 'tv,movie' });
 	});
 
 	it('sends a Limit of 50, the most search allows, as limit=50', async () => {
 		const { requests, output } = await route({
-			...catalog({ operation: 'search', query: 'Matrix', returnAll: false, limit: 50 }),
+			...catalog({ operation: 'search', query: 'Matrix', returnAll: false, limit: 15 }),
 			responses: [{ body: { items: [{ id: 'mo_1' }], next_cursor: 'c2' } }],
 		});
 		expect(requests).toHaveLength(1);
-		expect(requests[0].qs).toEqual({ query: 'Matrix', limit: 50 });
+		expect(requests[0].qs).toEqual({ query: 'Matrix', limit: 15 });
 		expect(requests[0].url).toMatch(/\/search$/);
 		expect(output).toEqual([{ id: 'mo_1' }]);
 	});
 
-	it('pages through every result with Return All, 50 at a time, keeping the filters', async () => {
+	it('pages through every result with Return All, 15 at a time, keeping the filters', async () => {
 		const { requests, output } = await route({
 			...catalog({
 				operation: 'search',
@@ -87,11 +87,91 @@ describe('Catalog: Search', () => {
 			],
 		});
 		expect(requests.map((r) => r.qs)).toEqual([
-			{ query: 'Matrix', media_type: 'movie', limit: 50 },
-			{ query: 'Matrix', media_type: 'movie', limit: 50, cursor: 'c2' },
+			{ query: 'Matrix', media_type: 'movie', limit: 15 },
+			{ query: 'Matrix', media_type: 'movie', limit: 15, cursor: 'c2' },
 		]);
 		expect(requests.every((r) => r.path === '/search')).toBe(true);
 		expect(output).toEqual([{ id: 'mo_1' }, { id: 'mo_2' }]);
+	});
+
+	it('starts Limit at 15, the most search takes', () => {
+		const limit = catalogResource.properties.find((property) => property.name === 'limit');
+		expect(limit?.default).toBe(15);
+		expect(limit?.typeOptions?.maxValue).toBe(15);
+	});
+
+	it('sends every filter as the query the API reads', async () => {
+		const request = await routeOne({
+			...catalog({
+				operation: 'search',
+				query: 'heist',
+				filters: {
+					certifications: ['PG-13', 'R'],
+					friends: ['watched', 'loved'],
+					genreMatch: 'all',
+					genres: ['ge_9zcts43j', 'thriller'],
+					maxRuntime: 150,
+					minRuntime: 90,
+					minRating: 7.5,
+					onMyServices: true,
+					onMyWatchlist: false,
+					releasedFrom: ' 2000-01-01 ',
+					releasedTo: '2020-12-31',
+					watched: false,
+				},
+			}),
+			responses: [{ body: { items: [], next_cursor: null } }],
+		});
+		expect(request.qs).toEqual({
+			query: 'heist',
+			limit: 15,
+			certifications: 'PG-13,R',
+			friends: 'watched,loved',
+			genre_match: 'all',
+			genres: 'ge_9zcts43j,thriller',
+			max_runtime: 150,
+			min_runtime: 90,
+			min_rating: 7.5,
+			on_my_services: true,
+			released_from: '2000-01-01',
+			released_to: '2020-12-31',
+			watched: false,
+		});
+	});
+
+	it('lists titles by a filter alone, with no Query', async () => {
+		const request = await routeOne({
+			...catalog({ operation: 'search', query: '', filters: { genres: ['ge_9zcts43j'] } }),
+			responses: [{ body: { items: [], next_cursor: null } }],
+		});
+		expect(request.qs).toEqual({ limit: 15, genres: 'ge_9zcts43j' });
+	});
+
+	it('refuses a search with no Query and no filter but Media Types, before sending', async () => {
+		await expect(
+			route({
+				...catalog({ operation: 'search', query: '  ', filters: { mediaTypes: ['movie'] } }),
+				responses: [],
+			}),
+		).rejects.toThrow('Give a Query, or add a filter other than Media Types or Genre Match');
+	});
+
+	it('counts an On My Services left off as no filter', async () => {
+		await expect(
+			route({
+				...catalog({ operation: 'search', query: '', filters: { onMyServices: false } }),
+				responses: [],
+			}),
+		).rejects.toThrow('Give a Query');
+	});
+
+	it('refuses Genre Match with no Genres', async () => {
+		await expect(
+			route({
+				...catalog({ operation: 'search', query: 'heist', filters: { genreMatch: 'all' } }),
+				responses: [],
+			}),
+		).rejects.toThrow('Genre Match needs Genres');
 	});
 
 	it('is the default operation of the resource', async () => {
@@ -100,6 +180,24 @@ describe('Catalog: Search', () => {
 			responses: [{ body: { items: [], next_cursor: null } }],
 		});
 		expect(request.path).toBe('/search');
+	});
+});
+
+describe('Catalog: Get Genres', () => {
+	it('reads every genre in one request, as one item per genre', async () => {
+		const genres = [
+			{ id: 'ge_9zcts43j', slug: 'sci_fi', name: 'Science Fiction', kinds: ['movie', 'show'], is_offered: true },
+			{ id: 'ge_00000001', slug: 'news', name: 'News', kinds: ['show'], is_offered: false },
+		];
+		const { requests, output } = await route({
+			...catalog({ operation: 'getGenres' }),
+			responses: [{ body: { items: genres, next_cursor: null } }],
+		});
+		expect(requests).toHaveLength(1);
+		expect(requests[0].method).toBe('GET');
+		expect(requests[0].path).toBe('/genres');
+		expect(requests[0].qs ?? {}).toEqual({});
+		expect(output).toEqual(genres);
 	});
 });
 

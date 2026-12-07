@@ -30,7 +30,7 @@ export function readServiceIds(value: unknown): string[] {
 	const ids = readList(value, { label: LABEL, entries: 'ids', min: 1, max: MAX_CHOICES }) as string[];
 	for (const [index, id] of ids.entries()) {
 		if (!SERVICE_ID.test(id)) {
-			throw new Error(`${LABEL}: entry ${index + 1} must be a streaming service ID like pv_8`);
+			throw new Error(`${LABEL}: entry ${index + 1} must be a streaming service ID like pv_0008`);
 		}
 	}
 	return [...new Set(ids)];

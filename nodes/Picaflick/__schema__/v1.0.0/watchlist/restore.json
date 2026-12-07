@@ -111,6 +111,9 @@
 		"level": {
 			"type": "string"
 		},
+		"removal_reason": {
+			"type": "string"
+		},
 		"removed_at": {
 			"type": "string"
 		},

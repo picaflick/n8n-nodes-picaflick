@@ -274,7 +274,7 @@ export const listItemResource: ResourceModule = {
 			operations: ['reorder'],
 			name: 'itemIds',
 			label: 'Item IDs',
-			property: 'item_ids',
+			property: 'items',
 			entries: 'ids',
 			placeholder: 'e.g. ["lt_4kq7", "lt_4kq8"]',
 			description:
