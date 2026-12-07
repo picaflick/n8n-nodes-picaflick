@@ -197,6 +197,38 @@ describe('cursorPagination', () => {
 	});
 });
 
+describe('one page with Return All off', () => {
+	it('waits out a busy 503 and sends the request again', async () => {
+		vi.useFakeTimers();
+		try {
+			const { context, makeRoutingRequest } = fakePaging([
+				httpError(503, { 'retry-after': '1' }),
+				{ items: [{ id: 1 }], next_cursor: 'c2' },
+			]);
+			const onePage = { ...context, getNodeParameter: () => false } as unknown as IExecutePaginationFunctions;
+			const done = cursorPagination.call(onePage, options('/search', { query: 'Heat', limit: 10 }));
+			await vi.advanceTimersByTimeAsync(1000);
+			expect(await done).toEqual([{ json: { items: [{ id: 1 }], next_cursor: 'c2' } }]);
+			expect(makeRoutingRequest).toHaveBeenCalledTimes(2);
+		} finally {
+			vi.useRealTimers();
+		}
+	});
+});
+
+describe('a busy 503 on a write', () => {
+	it('is never sent again, since the write may have been made', async () => {
+		const { context, makeRoutingRequest } = fakePaging([httpError(503, { 'retry-after': '1' })]);
+		const write: DeclarativeRestApiSettings.ResultOptions = {
+			options: { url: '/things', method: 'POST', qs: {} },
+			preSend: [],
+			postReceive: [],
+		};
+		await expect(cursorPagination.call(context, write)).rejects.toThrow();
+		expect(makeRoutingRequest).toHaveBeenCalledTimes(1);
+	});
+});
+
 describe('rateLimitWaitSeconds', () => {
 	it('reads Retry-After in seconds, whatever its case', () => {
 		expect(rateLimitWaitSeconds(httpError(429, { 'Retry-After': '7' }))).toBe(7);
@@ -216,7 +248,12 @@ describe('rateLimitWaitSeconds', () => {
 		expect(rateLimitWaitSeconds(httpError(429))).toBe(5);
 	});
 
-	it('is undefined for anything but a 429', () => {
+	it('waits out a busy 503 that says when to ask again, and no other 503', () => {
+		expect(rateLimitWaitSeconds(httpError(503, { 'Retry-After': '1' }))).toBe(1);
+		expect(rateLimitWaitSeconds(httpError(503))).toBeUndefined();
+	});
+
+	it('is undefined for anything but a 429 or a busy 503', () => {
 		expect(rateLimitWaitSeconds(httpError(500))).toBeUndefined();
 		expect(rateLimitWaitSeconds(new Error('network'))).toBeUndefined();
 	});
@@ -269,6 +306,16 @@ describe('cursorPagination inside n8n', () => {
 	});
 	afterEach(() => {
 		vi.useRealTimers();
+	});
+
+	it('fails at once on a 503 with no Retry-After', async () => {
+		await expect(
+			route({
+				nodeType: pagedNode,
+				parameters: {},
+				responses: [{ statusCode: 503, body: { error: { code: 'service_unavailable', message: 'Down' } } }],
+			}),
+		).rejects.toThrow('Down');
 	});
 
 	it('waits out a 429 and carries on', async () => {
