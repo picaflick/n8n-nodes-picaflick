@@ -137,22 +137,40 @@ function describeRefusedBatch(error: NodeApiError, itemErrors: ItemError[], apiM
 }
 
 /**
+ * The switch that grants each scope on Picaflick's consent screen, in the
+ * screen's own words (the website's `api_consentApp*` strings). The OAuth2
+ * credential asks for every scope, and the screen shows each as a switch of
+ * its own, all on to start. A change switch keeps its see switch on, so
+ * leaving the change on is enough for a write.
+ */
+export const CONSENT_SWITCHES: Readonly<Record<string, string>> = {
+	'catalog:read': 'Look up movies, shows, and people',
+	'watchlist:read': 'See your watchlist',
+	'watchlist:write': 'Change your watchlist',
+	'watches:read': 'See your watches',
+	'watches:write': 'Log, edit, and delete watches',
+	'lists:read': 'See your lists',
+	'lists:write': 'Change your lists',
+	'library:read': 'See your libraries',
+	'library:write': 'Change your libraries',
+	'profile:read': 'See your profile and settings',
+	'profile:write': 'Change your settings',
+	'friends:read': "See friends' content",
+};
+
+/**
  * How to get a missing scope, by credential. A token's scopes are fixed when
- * it is made, so a new token is needed. An OAuth2 connection's are picked on
- * the consent screen: Full read and write covers every scope but friends:read,
- * which is its own switch; Read only covers every read; Custom sets each area.
+ * it is made, so a new token is needed. An OAuth2 connection holds the
+ * switches left on at the consent screen, so it is connected again with the
+ * scope's switch left on.
  */
 function howToGrant(scope: string, token: boolean): string {
 	if (token) {
 		return `Make a new access token that holds ${scope} at ${PICAFLICK_ORIGIN}/account/api, and put it in the credential.`;
 	}
-	const choice =
-		scope === 'friends:read'
-			? "turn on See friends' content"
-			: scope.endsWith(':write')
-				? 'pick Full read and write, or Custom with its area set to Read & Write'
-				: 'pick Full read and write, Read only, or Custom with its area set to Read';
-	return `Connect the credential again, and on the consent screen ${choice}.`;
+	const label = CONSENT_SWITCHES[scope];
+	const which = label ? `"${label}" switched on` : `the switch for ${scope} on`;
+	return `Connect the credential again, and on the consent screen leave ${which}.`;
 }
 
 /**

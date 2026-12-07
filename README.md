@@ -110,21 +110,24 @@ Plain http is refused because Picaflick sends you back to n8n with a one-time co
 
 ### Scopes
 
-A scope is one thing a credential lets n8n do. On the consent screen and on the token page, scopes are grouped into areas. Each area is set to **None**, **Read**, or **Read & Write**, and there's a separate **See friends' content** switch. Read & Write includes Read.
+A scope is one thing a credential lets n8n do. A write scope includes its read. The two credentials pick scopes in different ways:
 
-| Area | Scope | What it allows | Steps that need it |
-|---|---|---|---|
-| Movies, shows, people, and search | `catalog:read` | Look up any movie, show, or person, and search. Includes your own watched marks and streaming region on those pages. | Catalog, Movie, Show, Season, Episode, Person, and Streaming Service |
-| Watchlist | `watchlist:read` | See your watchlist. | Watchlist Get Many and Get Shared |
-| | `watchlist:write` | Add to and remove from your watchlist. | Watchlist Create or Update, Remove, and Restore |
-| Watches | `watches:read` | See what you have watched, with your ratings and reviews. | Watch and Show Progress reads, and every Get Review Activity |
-| | `watches:write` | Log, edit, and delete watches, ratings, and reviews, and track shows. Can name friends you watched with, who are invited as in the app. | Watch and Show Progress changes |
-| Lists | `lists:read` | See your lists and lists you belong to. | List and List Item reads |
-| | `lists:write` | Create, edit, and delete your lists and what is on them. | List and List Item changes, including Reorder |
-| Libraries | `library:read`, `library:write` | See or change your libraries. | None. The node has no library steps. |
-| Profile | `profile:read` | See your username, profile, and settings. Never your email address. | Settings Get and Get Streaming Services, User Get for yourself, and the access token credential's test |
-| | `profile:write` | Change your display and streaming settings. Never your email, sign-in, privacy settings, or account. | Settings Update and Update Streaming Services |
-| See friends' content | `friends:read` | See what friends and other people share with you (their watchlists, watches, lists, and profiles), exactly as you see it in the app. | User Get for someone else, User Get Friends, any read of another person's data, and the friends picker in Watched With |
+- The OAuth2 credential asks for every scope below, and the consent screen shows each one as a switch of its own, named in the **Switch on the consent screen** column. See [The consent screen](#the-consent-screen).
+- On the token page, scopes are grouped into areas. Each area is set to **None**, **Read**, or **Read & Write**, and there's a separate **See friends' content** switch. Read & Write includes Read.
+
+| Area | Scope | Switch on the consent screen | What it allows | Steps that need it |
+|---|---|---|---|---|
+| Movies, shows, people, and search | `catalog:read` | Look up movies, shows, and people | Look up any movie, show, or person, and search. Uses your streaming region on those pages. | Catalog, Movie, Show, Season, Episode, Person, and Streaming Service |
+| Watchlist | `watchlist:read` | See your watchlist | See your watchlist. | Watchlist Get Many and Get Shared |
+| | `watchlist:write` | Change your watchlist | Add to and remove from your watchlist. | Watchlist Create or Update, Remove, and Restore |
+| Watches | `watches:read` | See your watches | See what you have watched, with your ratings and reviews. | Watch and Show Progress reads, and every Get Review Activity |
+| | `watches:write` | Log, edit, and delete watches | Log, edit, and delete watches, ratings, and reviews, and track shows. Can name friends you watched with, who are invited as in the app. | Watch and Show Progress changes |
+| Lists | `lists:read` | See your lists | See your lists and lists you belong to. | List and List Item reads |
+| | `lists:write` | Change your lists | Create, edit, and delete your lists and what is on them. | List and List Item changes, including Reorder |
+| Libraries | `library:read`, `library:write` | See your libraries, Change your libraries | See or change your libraries. | None. The node has no library steps. |
+| Profile | `profile:read` | See your profile and settings | See your username, profile, and settings. Never your email address. | Settings Get and Get Streaming Services, User Get for yourself, and the access token credential's test |
+| | `profile:write` | Change your settings | Change your display and streaming settings. Never your email, sign-in, privacy settings, or account. | Settings Update and Update Streaming Services |
+| See friends' content | `friends:read` | See friends' content | See what friends and other people share with you (their watchlists, watches, lists, and profiles), exactly as you see it in the app. | User Get for someone else, User Get Friends, any read of another person's data, and the friends picker in Watched With |
 
 A step that needs a scope the credential doesn't hold fails with `missing_scope`, and the other steps keep working. Without **See friends' content**, another person's data answers `user_not_found`, and the Watched With picker lists nobody. [Operations](#operations) lists the scope of every operation.
 
@@ -136,10 +139,10 @@ A step that needs a scope the credential doesn't hold fails with `missing_scope`
    ![A new Picaflick OAuth2 API credential in n8n, with the Connect button and the note that one-click connect needs n8n 2.49 or later, with n8n's own address on https or localhost](docs/images/credential-oauth2.png)
 
 3. Choose **Connect**. Picaflick opens in a new window, and asks you to sign in if you aren't already.
-4. On the consent screen, choose what n8n may do (below), then choose **Allow**.
+4. On the consent screen, leave on the switches for what n8n may do (below), scroll to the end, then choose **Allow**.
 5. Picaflick sends you back to n8n, and the credential shows as connected. Picaflick also emails you the first time you connect it.
 
-![Picaflick's consent screen: Connect n8n to Picaflick?, the Web address it sends you back to, the choices Full read and write, Read only, and Custom, the See friends' content switch, and the Deny and Allow buttons](docs/images/consent-screen.png)
+![Picaflick's consent screen: Connect n8n to Picaflick?, the Web address it sends you back to, the Can change, Other people, and Can see groups with a switch for each permission, all on, and the Deny and Allow buttons](docs/images/consent-screen.png)
 
 ![The Picaflick account credential in n8n after Allow, showing Account connected with the Switch account and Disconnect buttons](docs/images/credential-oauth2-connected.png)
 
@@ -147,22 +150,26 @@ n8n renews its access by itself, so you connect once.
 
 ### The consent screen
 
-The screen asks whether to connect n8n, with the line "This app signed itself up, so it picked the name above." Under it is where you'll be sent back to, which is n8n's own address:
+The screen asks "Connect n8n to Picaflick?", with the line "This app has not been reviewed by Picaflick, use caution." under it, since n8n signs itself up with Picaflick when you connect. Next is where you'll be sent back to, which is n8n's own address:
 
-- When n8n's address is https, the screen shows **Web address** with the host alone, without a port, like `n8n.example.com`. Under it are "Only continue if you trust n8n.example.com." and "After you allow, you will be sent to n8n.example.com."
-- When n8n's address is localhost (the default), the screen shows **On your computer** with `localhost`, "Only continue if you started this app yourself.", and "After you allow, you will be sent to localhost." This works only when your browser runs on the same computer as n8n. Otherwise the page after **Allow** doesn't open (see [Troubleshooting](#troubleshooting)).
+- When n8n's address is https, the screen shows **Web address** with the host alone, without a port, like `n8n.example.com`, and under it "Only continue if you trust n8n.example.com."
+- When n8n's address is localhost (the default), the screen shows **On your computer** with `localhost`, and under it "Only continue if you started this app yourself." This works only when your browser runs on the same computer as n8n. Otherwise the page after **Allow** doesn't open (see [Troubleshooting](#troubleshooting)).
 
-Only continue if that address is your own n8n.
+Only continue if that address is your own n8n. Then comes "This connects an app through the Picaflick API. It can read your Picaflick data and make changes for you, within the access you pick below."
 
-Under **What it can do**, pick one:
+Below that, each scope n8n asks for is a switch of its own, and every switch is on when the screen opens. n8n asks for every scope, so leaving them all on covers every step the node has. The switches come in three groups:
 
-- **Full read and write** is picked when the screen opens. Together with **See friends' content** (below), it covers every step the node has.
-- **Read only** covers every step that reads. Steps that change something fail with `missing_scope`.
-- **Custom** lets you set each area to **None**, **Read**, or **Read & Write**. If you leave out an area, the steps that need it fail, as the [scopes table](#scopes) shows.
+- **Can change**, under a warning that n8n can change or delete things in your account as if you did it yourself in the app: **Change your watchlist**, **Log, edit, and delete watches**, **Change your lists**, **Change your libraries**, and **Change your settings**.
+- **Other people**, under a warning that your friends shared their content with you, not with n8n: **See friends' content**.
+- **Can see**: **Look up movies, shows, and people**, **See your watchlist**, **See your watches**, **See your lists**, **See your libraries**, and **See your profile and settings**.
 
-**See friends' content** is on when the screen opens. Turn it off and n8n sees only your own data: User Get Friends, the Watched With picker, and every read of another person's data then fail.
+A switch moves only itself, with one rule: a change needs its see. While a change is on, its see switch stays on and says so, like "Stays on while “Change your watchlist” is on." While a see switch is off, its change stays off and says "Turn on “See your watchlist” first." So to leave out a read, turn off its change first.
 
-If you connected n8n before, the screen picks what you chose last time. To change what n8n may do later, connect the credential again and choose on the consent screen. The new choice replaces the old one.
+Turn a switch off and the steps that need its scope fail with `missing_scope`, as the [scopes table](#scopes) shows. Turn off **See friends' content** and n8n sees only your own data: User Get Friends, the Watched With picker, and every read of another person's data then fail. With every switch off, the screen says "Turn on at least one permission to connect, or choose Deny." and **Allow** stays off.
+
+**Allow** also waits until you've scrolled to the end of the page, so you pass every switch before you can allow. Until then the line over **Deny** and **Allow** reads "Scroll to the end to allow." After that it reads "After you allow, you will be sent to n8n.example.com." (or `localhost`). If the whole page fits on your screen, **Allow** works right away.
+
+If you connected n8n before, the screen says "You connected n8n before. What you picked last time is picked again." and opens with the switches you left on last time. To change what n8n may do later, connect the credential again and set the switches on the consent screen. The new choice replaces the old one.
 
 ### Disconnecting
 
@@ -176,7 +183,7 @@ An access token is a long password that lets n8n act as you, limited to the scop
 
 1. Sign in at picaflick.app and open **API and connected apps** at [picaflick.app/account/api](https://picaflick.app/account/api).
 2. Choose **New token**, and give it a **Name**, such as "n8n".
-3. Under **What it can do**, pick the scopes for the steps you'll use, from the [scopes table](#scopes). **Full read and write** with **See friends' content** covers every step: User Get Friends, Watched With, and anything that reads another person's data need `friends:read`. Keep **Profile** at **Read** or more, so the token has `profile:read`: n8n tests the token with it. **Full read and write** and **Read only** both include it.
+3. Under **What it can do**, pick **Full read and write**, **Read only**, or **Custom**. **Full read and write** is picked and **See friends' content** is on when the form opens, and together they cover every step: User Get Friends, Watched With, and anything that reads another person's data need `friends:read`. **Custom** sets each area to **None**, **Read**, or **Read & Write**, with the scopes for the steps you'll use from the [scopes table](#scopes). Keep **Profile** at **Read** or more, so the token has `profile:read`: n8n tests the token with it. **Full read and write** and **Read only** both include it.
 4. Pick when it **Expires**: 30 days, 90 days, 1 year, or never.
 5. Choose **Create token**, or **Create token that never expires**. If you last signed in more than 15 minutes ago, Picaflick first emails you a code to enter.
 6. Copy the token. The page shows it only once.
@@ -395,8 +402,8 @@ On Get Where to Watch, **Region** is a field of its own, since the country is th
 A step that reads a list outputs one item per record, so the next step runs once for each. The rest output one item. A few answers are shaped by the node:
 
 - Watch **Mark Season Watched** and **Mark Show Watched** output their whole answer as one item, with the episodes they logged in `items`. That list is empty when every aired episode was already watched, and the workflow still carries on.
-- Every **Delete** and Watchlist **Remove** outputs `{ "deleted": true }`.
-- Show Progress **Update Rewatch** outputs `{ "no_run_left": true }` when the change leaves no rewatch running.
+- Every **Delete**, Show Progress **Delete Run**, and Watchlist **Remove** outputs `{ "deleted": true }`.
+- Show Progress **Start Over** and **Add Run** output the new run. **Update Run** stops or resumes your current run, or makes another run current (its **Change** is **Stop**, **Resume**, or **Make Current**), and outputs your show progress after the change. **Get Runs** outputs one item per run, the current run first. To move one episode watch or skip to another run, use Watch **Move to Run**, which outputs the watch.
 
 Before a step has run, n8n shows the fields it usually outputs in the next step's input panel (the screenshot in [Your first workflow](#your-first-workflow) shows one), so you can map them right away. That list includes the fields an **Include** group adds. An item only has those fields when you pick the group in **Include**.
 
@@ -406,7 +413,7 @@ Many reads have an **Include** field that adds groups of related data to each it
 
 ### Return All and Limit
 
-List reads have **Return All**. Off, the step reads up to **Limit** records (50 by default) in one request. On, it reads page after page until it has them all. Search reads at most 50 records a page, the rest 100. Get Similar has Return All on by default, since Picaflick answers it with one page of 20 at most.
+List reads have **Return All**. Off, the step reads up to **Limit** records (50 by default, and 15 on Search, its most) in one request. On, it reads page after page until it has them all. Search reads at most 15 records a page, the rest 100. Get Similar has Return All on by default, since Picaflick answers it with one page of 20 at most.
 
 ### Rate limits
 
@@ -417,7 +424,7 @@ Your access tokens and connected apps share one budget of 100 requests, which re
 
 ### Retries and idempotency keys
 
-Nine writes could log or add something twice if a request were sent twice: Watch Create, Create Many, Mark Season Watched, and Mark Show Watched; Show Progress Start Rewatch and Update Rewatch; Watchlist Restore; List Create; and List Item Add. The node sends each of these with an idempotency key, which tells Picaflick that a repeat is the same request. Picaflick then answers the repeat with the first answer and writes nothing new.
+Eleven writes could log, add, or change something twice if a request were sent twice: Watch Create, Create Many, Mark Season Watched, and Mark Show Watched; Show Progress Start Over, Update Run, Add Run, and Delete Run; Watchlist Restore; List Create; and List Item Add. The node sends each of these with an idempotency key, which tells Picaflick that a repeat is the same request. Picaflick then answers the repeat with the first answer and writes nothing new.
 
 The key is made from the execution, the step, the run, and the item. So:
 
@@ -428,7 +435,7 @@ To make a write safe to repeat across executions too, set **Options**, then **Id
 
 ### Create Many and the Aggregate node
 
-Watch **Create Many** logs up to 200 episode watches in one request, which saves your rate budget. Its **Items** field takes one JSON list of entries, each with `content_type` set to `episode` and a `content_id`. Entries may also hold `kind` (`watch` or `skip`), `watched_at`, `watched_day_ends_at`, `rating`, `review`, `contains_spoiler`, and `watched_with`.
+Watch **Create Many** logs up to 200 episode watches in one request, which saves your rate budget. Its **Items** field takes one JSON list of entries, each with `content_type` set to `episode` and a `content_id`. Entries may also hold `kind` (`watch` or `skip`), `watched_at`, `watched_day_ends_at`, `rating`, `review`, `contains_spoiler`, and `watched_with`. All entries share one kind, and **Run Mode** under **Additional Fields** applies to the whole batch.
 
 n8n passes items one at a time, so put an **Aggregate** node before Create Many to collect them into one list. Then set **Items** with an expression, as the [season example](examples/season-create-many.json) does:
 
@@ -454,7 +461,7 @@ When a step fails, n8n shows Picaflick's own message, with the error code and HT
 
 Two errors read differently, so they say what to fix:
 
-- A missing scope names it and says how to get it with your credential. With an access token: "The credential does not hold the watchlist:write scope", and under it "Make a new access token that holds watchlist:write at https://picaflick.app/account/api, and put it in the credential." With OAuth2: "Reconnect the credential and grant the watchlist:write scope", and under it "Connect the credential again, and on the consent screen pick Full read and write, or Custom with its area set to Read & Write." For a read scope, the OAuth2 text also offers Read only, and for `friends:read` it says to turn on See friends' content.
+- A missing scope names it and says how to get it with your credential. With an access token: "The credential does not hold the watchlist:write scope", and under it "Make a new access token that holds watchlist:write at https://picaflick.app/account/api, and put it in the credential." With OAuth2: "Reconnect the credential and grant the watchlist:write scope", and under it "Connect the credential again, and on the consent screen leave "Change your watchlist" switched on." Each scope names its own switch, from the [scopes table](#scopes), such as "See friends' content" for `friends:read`. The scope named is the one Picaflick says is missing, or when it doesn't say, the one the step's request needs.
 - A refused Create Many names the refused entries (see above).
 
 To keep a workflow running past an error, open the step's **Settings** and set **On Error** to **Continue**. The item that failed then holds `{ "error": "<the message>" }`, and you can route it with an If node.
@@ -491,7 +498,7 @@ So a reorder always starts by reading the whole list. Download [`examples/reorde
 
 ![The Reorder step's notice, "Send every item in the list, in the new order", above the Item IDs field set to {{ $json.id }}](docs/images/reorder-notice.png)
 
-**Item IDs** also takes JSON text, like `["lt_6t", "lt_6v"]`, or IDs separated by commas.
+**Item IDs** also takes JSON text, like `["lt_4kq7", "lt_4kq8"]`, or IDs separated by commas.
 
 ## Troubleshooting
 
@@ -504,13 +511,26 @@ A step that fails shows Picaflick's message, with the code and status under it, 
 | [`no_token`](https://picaflick.app/docs/api/errors/no_token) | "The request has no `Authorization` header. Send `Authorization: Bearer` followed by a token." | The credential holds no token. Paste your token into **Access Token**, or connect the OAuth2 credential. |
 | [`invalid_token`](https://picaflick.app/docs/api/errors/invalid_token) | "The token in `Authorization` is not one this API accepts. Send a live token." | An access token expired, was revoked, or was pasted wrong: make a new one. For OAuth2, the connection ended, for example because you disconnected n8n: connect the credential again. |
 | [`plus_required`](https://picaflick.app/docs/api/errors/plus_required) | "This token's account needs Picaflick Plus to use the API. Tokens work again once Plus is active." | Renew Plus. Your token or connection works again as it was. |
-| [`missing_scope`](https://picaflick.app/docs/api/errors/missing_scope) | "The credential does not hold the watches:write scope" with an access token, or "Reconnect the credential and grant the watches:write scope" with OAuth2. The scope named is the one the step needs, and the text under it says how to get it with your credential. | Access token: make a new token that holds the scope at picaflick.app/account/api and put it in the credential. OAuth2: connect the credential again, and on the consent screen pick **Full read and write**, or **Custom** with that area allowed. For `friends:read`, turn on **See friends' content**. |
+| [`missing_scope`](https://picaflick.app/docs/api/errors/missing_scope) | "The credential does not hold the watches:write scope" with an access token, or "Reconnect the credential and grant the watches:write scope" with OAuth2. The scope named is the one the step needs, and the text under it says how to get it with your credential. | Access token: make a new token that holds the scope at picaflick.app/account/api and put it in the credential. OAuth2: connect the credential again, and on the consent screen leave that scope's switch on (the text under the message names it). For `friends:read`, that's **See friends' content**. |
 | [`rate_limited`](https://picaflick.app/docs/api/errors/rate_limited) | "Too many requests in a short time. Wait the seconds in `Retry-After`, then retry." | Your tokens and connected apps share one budget of 100 requests, which refills at 25 a minute. **Return All** waits and carries on by itself. For other steps, turn on **Retry On Fail** with a wait, or spread out your runs. |
 | [`user_not_found`](https://picaflick.app/docs/api/errors/user_not_found) | "No user with this id shares this with the caller. Check the id." | Reading another person's data needs `friends:read`: turn on **See friends' content**, or make a token with it. The person also has to share that data with you in the app. |
 | [`request_in_progress`](https://picaflick.app/docs/api/errors/request_in_progress) | "The first request with this `Idempotency-Key` has not answered yet. Send the same request again later to get its answer." | A retry arrived while the first try was still running. Run it again a little later, and it gets the first try's answer without writing twice. |
 | [`idempotency_key_reused`](https://picaflick.app/docs/api/errors/idempotency_key_reused) | "This `Idempotency-Key` was first sent with a different request. Send a new key for each write." | The **Idempotency Key** option gave two different writes the same key within 24 hours. Give each write its own value, or leave the option empty. |
+| [`invalid_parameter`](https://picaflick.app/docs/api/errors/invalid_parameter) | HTTP 422. The message names a field Picaflick read but that breaks a rule: out of range, not one of the values it takes, repeated, or in conflict with another field. | Send a value in the range, or one of the values the message gives. Two cases are below. |
 | [`invalid_parameter`](https://picaflick.app/docs/api/errors/invalid_parameter) | "`allow_followers` is changed only in the app, never with a personal token. Leave it out to change the display options." The field named is the one refused. | Privacy and review notification settings change only in the app. **Settings Update** offers only the settings n8n can change, so take the field out of the request that sent it, such as a **Custom API Call**. |
-| [`invalid_parameter`](https://picaflick.app/docs/api/errors/invalid_parameter) | "`item_ids` must name every item on the list once, and nothing else. Read the list's items for the ids it holds." | **Reorder** needs every item on the list, each once, and moves nothing otherwise. Read them all with List Item **Get Many** and **Return All** on, sort them, then send the whole list, as [Reordering a list](#reordering-a-list) shows. |
+| [`invalid_parameter`](https://picaflick.app/docs/api/errors/invalid_parameter) | "`items` must name every item on the list once, and nothing else. Read the list's items for the ids it holds." | **Reorder** needs every item on the list, each once, and moves nothing otherwise. Read them all with List Item **Get Many** and **Return All** on, sort them, then send the whole list, as [Reordering a list](#reordering-a-list) shows. |
+| [`malformed_parameter`](https://picaflick.app/docs/api/errors/malformed_parameter) | HTTP 400. The message names a field whose value isn't in its format at all, such as text where a whole number goes. | Check what an expression puts in that field, and send the value in the format the message gives. |
+| [`movie_not_found`](https://picaflick.app/docs/api/errors/movie_not_found), [`show_not_found`](https://picaflick.app/docs/api/errors/show_not_found), [`season_not_found`](https://picaflick.app/docs/api/errors/season_not_found), [`episode_not_found`](https://picaflick.app/docs/api/errors/episode_not_found) | "No movie has this id. Check the id, or look the movie up with `GET /v1/search`.", and the same for a show, a season, or an episode. Watch **Create** answers the one for its **Content Type**. | Check the ID, and that it's the kind **Content Type** says. Find a movie or show with Catalog **Search**, and a season or episode with Show **Get Episodes**. |
+| [`show_in_progress`](https://picaflick.app/docs/api/errors/show_in_progress) | HTTP 409. "Stop the run before adding this show to your watchlist. A show you're watching is listed under Watching, or Coming back once you're caught up, in Your shows." | Watchlist **Create or Update** and **Restore** refuse a show you're watching or caught up on. Stop the run first with Show Progress **Update Run** (**Change** set to **Stop**), or add the show once you've finished it. |
+| [`run_not_found`](https://picaflick.app/docs/api/errors/run_not_found) | HTTP 404. The run named isn't one of yours on this show, or you have no current run of it. | Check the run and the show. Show Progress **Get Runs** lists your runs of a show. |
+| [`run_not_current`](https://picaflick.app/docs/api/errors/run_not_current) | HTTP 409. **Stop** and **Resume** change only your current run. | Run **Update Run** with **Change** set to **Make Current** on that run first, then stop or resume it. |
+| [`run_newer_than_current`](https://picaflick.app/docs/api/errors/run_newer_than_current) | HTTP 409. The run **Add Run** would add starts after your current run's last dated watch. | Make the new run current, or check the dates you gave it. |
+| [`status_not_settable`](https://picaflick.app/docs/api/errors/status_not_settable) | HTTP 422. "`status` takes `watching` or `stopped`. A run reads `caught_up` or `finished` once its episodes are logged." | Only a **Custom API Call** can send this. A run is caught up or finished once its episodes are logged, so log them instead. |
+| [`too_many_runs`](https://picaflick.app/docs/api/errors/too_many_runs) | HTTP 422. "The caller has 100 runs of this show, the most one show takes. Delete a run before adding another." | Delete a run with Show Progress **Delete Run** before **Start Over** or **Add Run**. |
+| [`already_watched`](https://picaflick.app/docs/api/errors/already_watched), [`already_skipped`](https://picaflick.app/docs/api/errors/already_skipped) | HTTP 409. A skip names an episode your current run already holds a watch or a skip of. In **Create Many**, it comes back for each entry inside the refused batch. | Leave that episode out and run the step again. |
+| [`invalid_watch_date`](https://picaflick.app/docs/api/errors/invalid_watch_date) | HTTP 422. "`watched_day_ends_at` is outside the day `watched_at` names, or comes without it. Send the end of that day in the caller's time zone." Also sent for a run date after today. | Send **Watched Day Ends At** only with **Watched At**, inside that day, and give a run a date that isn't in the future. |
+| [`invalid_rating`](https://picaflick.app/docs/api/errors/invalid_rating) | HTTP 422. "`rating` is out of range. Send a whole number between 1 and 10." | Send a whole number from 1 to 10. |
+| [`no_items`](https://picaflick.app/docs/api/errors/no_items), [`too_many_items`](https://picaflick.app/docs/api/errors/too_many_items) | HTTP 422. "`items` is empty. Send at least one item." or "`items` has too many items. Send at most 200." | **Create Many** takes 1 to 200 entries. Check the Aggregate node before it, and split a longer list into batches of 200. |
 
 ## Compatibility
 

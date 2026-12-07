@@ -6,7 +6,9 @@
  */
 import { describe, expect, it } from 'vitest';
 import { route, type RouteOptions } from './harness';
-import { describeApiError, MAX_LISTED_ITEM_ERRORS } from '../nodes/Picaflick/shared/errors';
+import { CONSENT_SWITCHES, describeApiError, MAX_LISTED_ITEM_ERRORS } from '../nodes/Picaflick/shared/errors';
+import { operations } from '../nodes/Picaflick/shared/operations';
+import { PicaflickOAuth2Api } from '../credentials/PicaflickOAuth2Api.credentials';
 
 interface Thrown {
 	message: string;
@@ -201,15 +203,49 @@ describe('missing_scope names the scope', () => {
 	});
 
 	it.each([
-		['watches:read', 'pick Full read and write, Read only, or Custom with its area set to Read'],
-		['watches:write', 'pick Full read and write, or Custom with its area set to Read & Write'],
-		['friends:read', "turn on See friends' content"],
-	])('says how to get %s with OAuth2: connect again and allow it on the consent screen', async (scope, choice) => {
+		['watches:read', 'See your watches'],
+		['watches:write', 'Log, edit, and delete watches'],
+		['watchlist:write', 'Change your watchlist'],
+		['catalog:read', 'Look up movies, shows, and people'],
+		['friends:read', "See friends' content"],
+	])('says how to get %s with OAuth2: connect again and leave its switch on', async (scope, label) => {
 		const error = await failure({
 			parameters: { ...oauth, resource: 'movie', operation: 'get', movieId: 'mo_1' },
 			responses: [missingScope({ scope })],
 		});
-		expect(error.description).toBe(`Connect the credential again, and on the consent screen ${choice}.`);
+		expect(error.description).toBe(`Connect the credential again, and on the consent screen leave "${label}" switched on.`);
+	});
+
+	it('names a scope the consent screen has no switch for by its name', async () => {
+		const error = await failure({
+			parameters: { ...oauth, resource: 'movie', operation: 'get', movieId: 'mo_1' },
+			responses: [missingScope({ scope: 'reviews:read' })],
+		});
+		expect(error.description).toBe('Connect the credential again, and on the consent screen leave the switch for reviews:read on.');
+	});
+
+	it("names the API's details.scope over the scope of the route the request matched", async () => {
+		// Movie Get's route needs catalog:read; the answer names another scope, which wins.
+		const error = await failure({
+			parameters: { ...token, resource: 'movie', operation: 'get', movieId: 'mo_1' },
+			responses: [missingScope({ scope: 'watches:read' })],
+		});
+		expect(error.message).toBe('The credential does not hold the watches:read scope');
+		const viaOAuth = await failure({
+			parameters: { ...oauth, resource: 'movie', operation: 'get', movieId: 'mo_1' },
+			responses: [missingScope({ scope: 'watches:read' })],
+		});
+		expect(viaOAuth.message).toBe('Reconnect the credential and grant the watches:read scope');
+		expect(viaOAuth.description).toBe('Connect the credential again, and on the consent screen leave "See your watches" switched on.');
+	});
+
+	it('has a consent screen switch for every scope an operation needs, and for every scope the credential asks for', () => {
+		const needed = operations.flatMap((row) => [...row.routes, ...(row.reads ?? [])].map((r) => r.scope));
+		const asked = String(
+			new PicaflickOAuth2Api().properties.find((p) => p.name === 'scope')?.default ?? '',
+		).split(' ');
+		for (const scope of new Set([...needed, ...asked])) expect(CONSENT_SWITCHES[scope], scope).toBeTruthy();
+		expect(Object.keys(CONSENT_SWITCHES).sort()).toEqual([...asked].sort());
 	});
 });
 
