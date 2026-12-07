@@ -121,6 +121,31 @@ describe('a refused batch names the items the API refused', () => {
 	});
 });
 
+describe("Add Run's refused batch names its Episodes list", () => {
+	it('as episodes, the list the request sent', async () => {
+		const error = await failure({
+			parameters: {
+				resource: 'showProgress',
+				operation: 'addRun',
+				showId: 'sh_1',
+				holds: 'episodes',
+				episodes: JSON.stringify([{ episode_id: 'ep_1' }, { episode_id: 'ep_1', kind: 'skip' }]),
+			},
+			responses: [
+				refusedBatch([
+					{
+						index: 1,
+						code: 'already_watched',
+						message: 'The episode is already watched in the current run, so it cannot be skipped.',
+					},
+				]),
+			],
+		});
+		expect(error.message).toBe('The batch was refused: episodes[1] could not be logged');
+		expect(error.description).toContain('episodes[1]: The episode is already watched');
+	});
+});
+
 describe('missing_scope names the scope', () => {
 	const token = { authentication: 'accessToken' };
 	const oauth = { authentication: 'oAuth2' };
