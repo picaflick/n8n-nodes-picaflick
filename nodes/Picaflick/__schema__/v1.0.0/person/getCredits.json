@@ -1,9 +1,6 @@
 {
 	"type": "object",
 	"properties": {
-		"character": {
-			"type": "string"
-		},
 		"content": {
 			"type": "object",
 			"properties": {
@@ -108,17 +105,34 @@
 		"content_type": {
 			"type": "string"
 		},
-		"credit_type": {
-			"type": "string"
+		"is_appearance": {
+			"type": "boolean"
 		},
-		"department": {
-			"type": "string"
-		},
-		"episode_count": {
-			"type": "integer"
-		},
-		"job": {
-			"type": "string"
+		"roles": {
+			"type": "array",
+			"items": {
+				"type": "object",
+				"properties": {
+					"character": {
+						"type": "string"
+					},
+					"credit_type": {
+						"type": "string"
+					},
+					"department": {
+						"type": "string"
+					},
+					"episode_count": {
+						"type": "integer"
+					},
+					"is_appearance": {
+						"type": "boolean"
+					},
+					"job": {
+						"type": "string"
+					}
+				}
+			}
 		}
 	},
 	"version": 1

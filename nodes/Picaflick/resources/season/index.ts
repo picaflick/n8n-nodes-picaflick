@@ -7,6 +7,7 @@ import {
 	pathParam,
 	returnAllAndLimit,
 } from '../../shared/fields';
+import { socialActivityFields } from '../../shared/socialActivity';
 import { seasonOperations } from './operations';
 
 const resource = 'season';
@@ -24,12 +25,15 @@ export const seasonResource: ResourceModule = {
 				getReviewActivity: {
 					request: { method: 'GET', url: `=/seasons/${pathParam('seasonId')}/review-activity` },
 				},
+				getSocialActivity: {
+					request: { method: 'GET', url: `=/seasons/${pathParam('seasonId')}/social-activity` },
+				},
 			},
 			'get',
 		),
 		catalogIdField({
 			resource,
-			operations: ['get', 'getReviewActivity'],
+			operations: ['get', 'getReviewActivity', 'getSocialActivity'],
 			name: 'seasonId',
 			label: 'Season ID',
 			kind: 'season',
@@ -37,5 +41,6 @@ export const seasonResource: ResourceModule = {
 		includeField('GET /seasons/{season_id}', { resource, operations: ['get'] }),
 		...returnAllAndLimit({ resource, operations: ['getReviewActivity'], max: 100 }),
 		includeOptions('GET /seasons/{season_id}/review-activity', { resource, operations: ['getReviewActivity'] }),
+		...socialActivityFields(resource, 'season'),
 	],
 };

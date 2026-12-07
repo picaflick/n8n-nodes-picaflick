@@ -9,6 +9,7 @@ import {
 } from 'n8n-workflow';
 import { Picaflick } from '../nodes/Picaflick/Picaflick.node';
 import { friendName } from '../nodes/Picaflick/methods/getFriends';
+import { runLabel } from '../nodes/Picaflick/methods/searchRuns';
 import { nodeProperties } from './support/description';
 import { FILTER_PAGES } from '../nodes/Picaflick/methods/searchLists';
 
@@ -30,7 +31,10 @@ function apiError(status: number, code: string) {
 }
 
 /** A load options context whose requests are answered by `answer`, recording each. */
-function context(answer: (path: string, qs: IDataObject) => IDataObject | Error) {
+function context(
+	answer: (path: string, qs: IDataObject) => IDataObject | Error,
+	current: IDataObject = {},
+) {
 	const sent: Array<{ credential: string; path: string; qs: IDataObject }> = [];
 	const httpRequestWithAuthentication = vi.fn(
 		async (credential: string, options: IHttpRequestOptions) => {
@@ -45,6 +49,7 @@ function context(answer: (path: string, qs: IDataObject) => IDataObject | Error)
 	const ctx = {
 		getNode: () => node,
 		getNodeParameter: () => 'accessToken',
+		getCurrentNodeParameter: (name: string) => current[name],
 		helpers: { httpRequestWithAuthentication },
 	} as unknown as ILoadOptionsFunctions;
 	return { ctx, sent };
@@ -119,16 +124,101 @@ describe('getStreamingServices', () => {
 	it('reads the services in one request, as name and service id, sorted by name', async () => {
 		const { ctx, sent } = context(() => ({
 			items: [
-				{ id: 'pv_8', name: 'Netflix' },
-				{ id: 'pv_9', name: 'Amazon Prime Video' },
+				{ id: 'pv_0008', name: 'Netflix' },
+				{ id: 'pv_0009', name: 'Amazon Prime Video' },
 			],
 			next_cursor: null,
 		}));
 		expect(await loadOptions!.getStreamingServices.call(ctx)).toEqual([
-			{ name: 'Amazon Prime Video', value: 'pv_9' },
-			{ name: 'Netflix', value: 'pv_8' },
+			{ name: 'Amazon Prime Video', value: 'pv_0009' },
+			{ name: 'Netflix', value: 'pv_0008' },
 		]);
 		expect(sent).toEqual([{ credential: 'picaflickApi', path: '/streaming-services', qs: {} }]);
+	});
+});
+
+describe('getGenres', () => {
+	const genres = {
+		items: [
+			{ id: 'ge_0000horr', name: 'Horror', kinds: ['movie'], is_offered: true },
+			{ id: 'ge_0000real', name: 'Reality', kinds: ['show'], is_offered: true },
+			{ id: 'ge_0000drama', name: 'Drama', kinds: ['movie', 'show'], is_offered: true },
+			{ id: 'ge_00000news', name: 'News', kinds: ['show'], is_offered: false },
+		],
+		next_cursor: null,
+	};
+
+	it('reads the genres in one request and offers only those search takes, in the API order', async () => {
+		const { ctx, sent } = context(() => genres);
+		expect(await loadOptions!.getGenres.call(ctx)).toEqual([
+			{ name: 'Horror', value: 'ge_0000horr' },
+			{ name: 'Reality', value: 'ge_0000real' },
+			{ name: 'Drama', value: 'ge_0000drama' },
+		]);
+		expect(sent).toEqual([{ credential: 'picaflickApi', path: '/genres', qs: {} }]);
+	});
+
+	it('offers only the genres of the Media Types picked', async () => {
+		const { ctx } = context(() => genres, { filters: { mediaTypes: ['tv'] } });
+		expect((await loadOptions!.getGenres.call(ctx)).map((option) => option.name)).toEqual(['Reality', 'Drama']);
+	});
+
+	it('reads Media Types from an expression, and offers every genre for people alone', async () => {
+		const fromText = context(() => genres, { filters: { mediaTypes: 'movie, person' } });
+		expect((await loadOptions!.getGenres.call(fromText.ctx)).map((option) => option.name)).toEqual([
+			'Horror',
+			'Drama',
+		]);
+		const people = context(() => genres, { filters: { mediaTypes: ['person'] } });
+		expect(await loadOptions!.getGenres.call(people.ctx)).toHaveLength(3);
+	});
+});
+
+describe('searchRuns', () => {
+	const runs = {
+		items: [
+			{
+				id: 'ru_0002',
+				run_number: 2,
+				is_current: true,
+				status: 'watching',
+				watched_episode_count: 5,
+				first_watched_date: '2026-11-01',
+				last_watched_date: '2026-11-20',
+			},
+			{ id: 'ru_0001', run_number: 1, is_current: false, status: 'caught_up', watched_episode_count: 0 },
+		],
+		next_cursor: null,
+	};
+
+	it('lists your runs of the show in the Show ID field, current first', async () => {
+		const { ctx, sent } = context(() => runs, { showId: 'sh_4kq7x2mp' });
+		expect(await listSearch!.searchRuns.call(ctx)).toEqual({
+			results: [
+				{ name: 'Run 2 (current): watching, 5 watched, 2026-11-01 to 2026-11-20', value: 'ru_0002' },
+				{ name: 'Run 1: caught up, 0 watched', value: 'ru_0001' },
+			],
+		});
+		expect(sent).toEqual([{ credential: 'picaflickApi', path: '/users/me/shows/sh_4kq7x2mp/runs', qs: {} }]);
+	});
+
+	it('filters by the label, in any case', async () => {
+		const { ctx } = context(() => runs, { showId: 'sh_4kq7x2mp' });
+		expect((await listSearch!.searchRuns.call(ctx, 'CAUGHT')).results.map((run) => run.value)).toEqual([
+			'ru_0001',
+		]);
+	});
+
+	it('lists nothing, and asks nothing, before a show is named', async () => {
+		const { ctx, sent } = context(() => runs, { showId: '' });
+		expect(await listSearch!.searchRuns.call(ctx)).toEqual({ results: [] });
+		expect(sent).toEqual([]);
+	});
+
+	it('writes one date when the run has one day', () => {
+		expect(
+			runLabel({ run_number: 3, status: 'stopped', first_watched_date: '2026-01-02', last_watched_date: '2026-01-02' }),
+		).toBe('Run 3: stopped, 2026-01-02');
 	});
 });
 

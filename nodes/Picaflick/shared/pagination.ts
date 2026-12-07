@@ -36,12 +36,12 @@ import type {
 	JsonObject,
 } from 'n8n-workflow';
 import { NodeApiError, NodeOperationError, sleep } from 'n8n-workflow';
-import { describeApiError, header, headersOf, operationContext, sendRequest } from './errors';
+import { describeApiError, header, headersOf, operationContext } from './errors';
 
 /** The page size a Return All asks for: the most the API allows. */
 export const PAGE_SIZE = 100;
-/** Search allows at most 50 per page. */
-export const SEARCH_PAGE_SIZE = 50;
+/** Search allows at most 15 per page. */
+export const SEARCH_PAGE_SIZE = 15;
 /** The most a 429 makes the paginator wait, in seconds, whatever Retry-After says. */
 export const MAX_RATE_LIMIT_WAIT_SECONDS = 60;
 /** The wait when a 429 carries no usable Retry-After, in seconds. */
@@ -60,7 +60,7 @@ interface Page {
 	next_cursor?: string | null;
 }
 
-/** The page size for a request: 50 for search, 100 for everything else. */
+/** The page size for a request: 15 for search, 100 for everything else. */
 export function pageSize(requestOptions: DeclarativeRestApiSettings.ResultOptions): number {
 	const url = String(requestOptions.options.url ?? '');
 	return /^\/search(?:[/?]|$)/.test(url) ? SEARCH_PAGE_SIZE : PAGE_SIZE;
@@ -79,12 +79,16 @@ function statusOf(error: unknown): number | undefined {
 
 /**
  * How long to wait before asking again after `error`, in seconds, or
- * undefined when `error` is not a 429. Reads Retry-After as seconds or as an
- * HTTP date, and never waits more than 60 seconds.
+ * undefined when the error is not worth waiting out: a 429, or a 503 that
+ * carries Retry-After (Search answers one while it is busy, and asks to be
+ * asked again). Reads Retry-After as seconds or as an HTTP date, and never
+ * waits more than 60 seconds. Only reads are retried this way, so nothing is
+ * written twice.
  */
 export function rateLimitWaitSeconds(error: unknown, now: number = Date.now()): number | undefined {
-	if (statusOf(error) !== 429) return undefined;
+	const status = statusOf(error);
 	const retryAfter = header(headersOf(error), 'retry-after')?.trim();
+	if (status !== 429 && !(status === 503 && retryAfter)) return undefined;
 	let seconds = DEFAULT_RATE_LIMIT_WAIT_SECONDS;
 	if (retryAfter && /^\d+(?:\.\d+)?$/.test(retryAfter)) {
 		seconds = Number(retryAfter);
@@ -103,7 +107,9 @@ async function requestPage(
 		try {
 			return await this.makeRoutingRequest(requestOptions);
 		} catch (error) {
-			const wait = rateLimitWaitSeconds(error);
+			const read = String(requestOptions.options.method ?? 'GET').toUpperCase() === 'GET';
+			// A write that answered 503 may have been written, so it is never sent again.
+			const wait = statusOf(error) === 503 && !read ? undefined : rateLimitWaitSeconds(error);
 			if (wait === undefined || retries >= MAX_RATE_LIMIT_RETRIES) {
 				// Hands back the same error when it is a NodeApiError already, as it is
 				// for every HTTP error.
@@ -135,14 +141,15 @@ export function repeatedCursor(node: INode): NodeOperationError {
  * n8n uses a field's pagination function whenever the field is shown, and
  * every operation sends through a pagination function (`sendRequest`, see
  * shared/errors.ts), so this one also runs with Return All off: it then sends
- * the one request `sendRequest` would.
+ * the one request, with the same waits as a page of Return All.
  */
 export async function cursorPagination(
 	this: IExecutePaginationFunctions,
 	requestOptions: DeclarativeRestApiSettings.ResultOptions,
 ): Promise<INodeExecutionData[]> {
 	if (this.getNodeParameter('returnAll', false) !== true) {
-		return await sendRequest.call(this, requestOptions);
+		// One page, waiting out a 429 or a busy 503 as Return All does.
+		return await requestPage.call(this, requestOptions);
 	}
 	const qs = (requestOptions.options.qs ??= {}) as IDataObject;
 	qs.limit = pageSize(requestOptions);

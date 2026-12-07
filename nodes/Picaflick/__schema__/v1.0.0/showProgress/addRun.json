@@ -1,0 +1,39 @@
+{
+	"type": "object",
+	"properties": {
+		"began": {
+			"type": "string"
+		},
+		"first_watched_date": {
+			"type": "string"
+		},
+		"id": {
+			"type": "string"
+		},
+		"is_current": {
+			"type": "boolean"
+		},
+		"last_watched_date": {
+			"type": "string"
+		},
+		"run_number": {
+			"type": "integer"
+		},
+		"show_id": {
+			"type": "string"
+		},
+		"skipped_episode_count": {
+			"type": "integer"
+		},
+		"status": {
+			"type": "string"
+		},
+		"stopped_at": {
+			"type": "string"
+		},
+		"watched_episode_count": {
+			"type": "integer"
+		}
+	},
+	"version": 1
+}

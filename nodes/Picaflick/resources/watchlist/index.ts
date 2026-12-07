@@ -42,7 +42,7 @@ const level: INodeProperties = {
 	default: 'watchlist',
 	required: true,
 	description:
-		'How much you want to watch the title. Setting a level on a title already on the watchlist changes its level.',
+		"How much you want to watch the title. Setting a level on a title already on the watchlist changes its level. A show you're watching or caught up on is refused (show_in_progress): it's in your show progress, not your watchlist.",
 	hint: docsHint(DOCS_WATCHLIST_LEVELS),
 	displayOptions: showFor({ resource, operations: ['upsert'] }),
 	routing: { send: { type: 'body', property: 'level' } },

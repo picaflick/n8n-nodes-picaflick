@@ -14,8 +14,8 @@ export class PicaflickApi implements ICredentialType {
 
 	icon: Icon = { light: 'file:../icons/picaflick.svg', dark: 'file:../icons/picaflick.dark.svg' };
 
-	// A literal, as the lint rule requires. test/credentials.test.ts holds it equal to DOCS_N8N.
-	documentationUrl = 'https://picaflick.app/docs/api/n8n';
+	// A literal, as the lint rule requires. test/credentials.test.ts holds it equal to README_ACCESS_TOKEN.
+	documentationUrl = 'https://github.com/picaflick/n8n-nodes-picaflick#connecting-with-an-access-token';
 
 	properties: INodeProperties[] = [
 		{

@@ -1,10 +1,9 @@
-/** Proves the output checks (paging, 204 writes, one-page lists, keyed options) catch what they should. */
+/** Proves the output checks (paging, 204 deletes, one-page lists, keyed options) catch what they should. */
 import { describe, expect, it } from 'vitest';
 import type { INodeProperties } from 'n8n-workflow';
 import {
 	deletedOutput,
 	idempotencyOption,
-	noContentOutput,
 	operationOption,
 	returnAllAndLimit,
 	singlePage,
@@ -139,31 +138,26 @@ describe('the write output checks', () => {
 		expect(outputProblems(listDelete, withIt)).toEqual([]);
 	});
 
-	const updateRewatch: OperationRow = {
-		value: 'updateRewatch',
-		name: 'Update Rewatch',
-		action: 'Update a rewatch',
-		description: 'Update a rewatch',
-		routes: [
-			{ method: 'PATCH', path: '/users/{user_id}/shows/{show_id}/runs/current', scope: 'watches:write' },
-		],
+	const startOver: OperationRow = {
+		value: 'startRewatch',
+		name: 'Start Over',
+		action: 'Start a show over',
+		description: 'Start a show over',
+		routes: [{ method: 'POST', path: '/users/{user_id}/shows/{show_id}/runs', scope: 'watches:write' }],
 		keyed: true,
 	};
-	const [progressUpdateRewatch] = rowsOf('showProgress', 'Show Progress', [updateRewatch]);
+	const [progressStartOver] = rowsOf('showProgress', 'Show Progress', [startOver]);
 
-	it('want an output that handles a 204 on a 200-or-204 write, and the key option on a keyed row', () => {
-		const without = [operationOption('showProgress', [updateRewatch], { updateRewatch: { request: url } })];
-		expect(outputProblems(progressUpdateRewatch, without)).toEqual([
-			'showProgress updateRewatch is keyed but shows no Options > Idempotency Key (idempotencyOption)',
-			'showProgress updateRewatch: PATCH /users/{user_id}/shows/{show_id}/runs/current may answer 204, so its output handles that (noContentOutput)',
+	it('want the key option on a keyed row', () => {
+		const without = [operationOption('showProgress', [startOver], { startRewatch: { request: url } })];
+		expect(outputProblems(progressStartOver, without)).toEqual([
+			'showProgress startRewatch is keyed but shows no Options > Idempotency Key (idempotencyOption)',
 		]);
 		const withIt = [
-			operationOption('showProgress', [updateRewatch], {
-				updateRewatch: { request: url, ...noContentOutput({ no_run_left: true }) },
-			}),
-			idempotencyOption({ resource: 'showProgress', operations: ['updateRewatch'] }),
+			operationOption('showProgress', [startOver], { startRewatch: { request: url } }),
+			idempotencyOption({ resource: 'showProgress', operations: ['startRewatch'] }),
 		];
-		expect(outputProblems(progressUpdateRewatch, withIt)).toEqual([]);
+		expect(outputProblems(progressStartOver, withIt)).toEqual([]);
 	});
 });
 

@@ -24,7 +24,7 @@ import { deletedOutput } from '../nodes/Picaflick/shared/fields';
 import { operations } from '../nodes/Picaflick/shared/operations';
 import { route, type FakeResponse } from './harness';
 import { KEEPS_ITEMS_WHOLE as CONTRACT_KEEPS_ITEMS_WHOLE } from './support/contract';
-import { operationOptionFor } from './support/description';
+import { nodeProperties, operationOptionFor } from './support/description';
 
 interface PreviewSchema {
 	type?: string;
@@ -158,6 +158,27 @@ function includeValues(method: string, path: string): string[] {
 	return operation?.parameters?.find((parameter) => parameter.name === 'include')?.schema?.items?.enum ?? [];
 }
 
+/**
+ * The include groups the node offers on a row: its Include field, or Include
+ * in its Options. A page-level group the node leaves out (Get Social
+ * Activity's my_latest_watch, Person Get Credits' counts) never reaches an item.
+ */
+function offeredIncludes(resource: string, operation: string): string[] {
+	const shown = nodeProperties.filter(
+		(property) =>
+			(property.displayOptions?.show?.resource as string[] | undefined)?.includes(resource) &&
+			(property.displayOptions?.show?.operation as string[] | undefined)?.includes(operation),
+	);
+	const include =
+		shown.find((property) => property.name === 'include') ??
+		(shown.find((property) => property.name === 'options')?.options ?? []).find(
+			(option) => (option as { name: string }).name === 'include',
+		);
+	return ((include as { options?: INodePropertyOptions[] } | undefined)?.options ?? []).map((option) =>
+		String(option.value),
+	);
+}
+
 const INCLUDE_ROWS = operations.flatMap((row) =>
 	row.routes
 		.filter((candidate) => includeValues(candidate.method, candidate.path).length > 0)
@@ -182,7 +203,9 @@ describe("every Include group's fields", () => {
 		const item = (output.kind === 'split' ? output.answer.properties.items.items : output.answer) as SpecSchema;
 		const found = includePaths(item);
 		const file = fileOf(row.resource, row.value);
+		const offered = offeredIncludes(row.resource, row.value);
 		for (const group of includeValues(candidate.method, candidate.path)) {
+			if (!offered.includes(group)) continue;
 			// total_count describes the page, which a split list does not output.
 			if (group === 'total_count' && output.kind === 'split') continue;
 			const paths = [...(found.get(group) ?? [])];
@@ -350,16 +373,6 @@ describe('a harness run with a full answer from the spec', () => {
 		expect(Object.keys(output[0])).toEqual(expect.arrayContaining(['my_status', 'details']));
 		const problems = output.flatMap((item, index) => undescribed(item, fileOf(resource, operation), `item ${index}`));
 		expect(problems).toEqual([]);
-	});
-
-	it("lists Update Rewatch's 204 output beside its 200 answer, as n8n cannot pick a file by answer", async () => {
-		const { output } = await route({
-			parameters: { resource: 'showProgress', operation: 'updateRewatch', showId: 'sh_4kq7x2mp' },
-			responses: [{ statusCode: 204 }],
-		});
-		expect(output).toEqual([{ no_run_left: true }]);
-		expect(undescribed(output[0], fileOf('showProgress', 'updateRewatch'), 'the 204 item')).toEqual([]);
-		expect(fileOf('showProgress', 'updateRewatch').properties).toHaveProperty('show_id');
 	});
 });
 

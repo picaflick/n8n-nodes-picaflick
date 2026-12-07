@@ -10,6 +10,8 @@ export type Scope =
 	| 'watchlist:write'
 	| 'lists:read'
 	| 'lists:write'
+	| 'library:read'
+	| 'library:write'
 	| 'friends:read'
 	| 'profile:read'
 	| 'profile:write';

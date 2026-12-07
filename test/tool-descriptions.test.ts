@@ -37,7 +37,8 @@ describe('field descriptions', () => {
 
 	it('say which picaflick.app links work on every catalog locator, each of which has By URL', () => {
 		const locators = fields.filter(
-			(field) => field.type === 'resourceLocator' && field.name !== 'listId',
+			// List and Run name your own records, which no picaflick.app link names.
+			(field) => field.type === 'resourceLocator' && field.name !== 'listId' && field.name !== 'runId',
 		);
 		expect(locators.length).toBeGreaterThan(5);
 		for (const field of locators) {

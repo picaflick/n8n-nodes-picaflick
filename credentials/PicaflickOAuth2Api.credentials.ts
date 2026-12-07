@@ -17,8 +17,8 @@ export class PicaflickOAuth2Api implements ICredentialType {
 
 	icon: Icon = { light: 'file:../icons/picaflick.svg', dark: 'file:../icons/picaflick.dark.svg' };
 
-	// A literal, as the lint rule requires. test/credentials.test.ts holds it equal to DOCS_N8N.
-	documentationUrl = 'https://picaflick.app/docs/api/n8n';
+	// A literal, as the lint rule requires. test/credentials.test.ts holds it equal to README_OAUTH2.
+	documentationUrl = 'https://github.com/picaflick/n8n-nodes-picaflick#connecting-with-oauth2';
 
 	dynamicClientRegistration = true;
 
@@ -60,7 +60,11 @@ export class PicaflickOAuth2Api implements ICredentialType {
 			displayName: 'Scope',
 			name: 'scope',
 			type: 'hidden',
-			default: 'catalog:read watches:write watchlist:write lists:write friends:read profile:write',
+			// Every scope the API offers, reads included. The consent screen for an API
+			// app shows only what the app asked for, so a scope left out here could not be
+			// granted, and a read left out could not be picked without its write.
+			default:
+				'catalog:read watches:read watches:write watchlist:read watchlist:write lists:read lists:write library:read library:write profile:read profile:write friends:read',
 		},
 		{
 			displayName: 'Auth URI Query Parameters',

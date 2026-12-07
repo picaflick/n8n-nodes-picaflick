@@ -1,6 +1,5 @@
 import { describe, expect, it } from 'vitest';
 import {
-	DOCS_N8N,
 	DOCS_PAGES,
 	DOCS_RUNS,
 	docsHint,
@@ -17,10 +16,9 @@ describe('docs links', () => {
 		}
 	});
 
-	it('cover the eleven pages the node links to', () => {
-		expect(new Set(DOCS_PAGES).size).toBe(11);
+	it('cover the ten pages the node links to', () => {
+		expect(new Set(DOCS_PAGES).size).toBe(10);
 		expect(DOCS_RUNS).toBe('https://picaflick.app/docs/api/concepts/runs');
-		expect(DOCS_N8N).toBe('https://picaflick.app/docs/api/n8n');
 	});
 
 	it('point the README links at the package\'s own repo', () => {

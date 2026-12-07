@@ -277,18 +277,18 @@ describe('List Item: Delete', () => {
 });
 
 describe('List Item: Reorder', () => {
-	it('sends every item ID from JSON text as item_ids', async () => {
+	it('sends every item ID from JSON text as items', async () => {
 		const { requests, output } = await route({
 			...listItem({ operation: 'reorder', listId: 'li_1', itemIds: '["lt_4kq8", "lt_4kq7"]' }),
-			responses: [{ body: { item_ids: ['lt_4kq8', 'lt_4kq7'] } }],
+			responses: [{ body: { items: ['lt_4kq8', 'lt_4kq7'] } }],
 		});
 		expect(requests).toHaveLength(1);
 		expect(requests[0].method).toBe('PUT');
 		expect(requests[0].path).toBe('/lists/li_1/item-order');
 		expect(requests[0].qs).toEqual({});
 		expect(requests[0].headers['Idempotency-Key']).toBeUndefined();
-		expect(requests[0].body).toEqual({ item_ids: ['lt_4kq8', 'lt_4kq7'] });
-		expect(output).toEqual([{ item_ids: ['lt_4kq8', 'lt_4kq7'] }]);
+		expect(requests[0].body).toEqual({ items: ['lt_4kq8', 'lt_4kq7'] });
+		expect(output).toEqual([{ items: ['lt_4kq8', 'lt_4kq7'] }]);
 	});
 
 	it('takes the list from an expression', async () => {
@@ -296,7 +296,7 @@ describe('List Item: Reorder', () => {
 			...listItem({ operation: 'reorder', listId: 'li_1', itemIds: '={{ $json.ids }}' }),
 			items: [{ ids: ['lt_3', 'lt_1', 'lt_2'] }],
 		});
-		expect(request.body).toEqual({ item_ids: ['lt_3', 'lt_1', 'lt_2'] });
+		expect(request.body).toEqual({ items: ['lt_3', 'lt_1', 'lt_2'] });
 	});
 
 	it('takes comma-separated text from an expression', async () => {
@@ -304,7 +304,7 @@ describe('List Item: Reorder', () => {
 			...listItem({ operation: 'reorder', listId: 'li_1', itemIds: '={{ $json.ids }}' }),
 			items: [{ ids: 'lt_2, lt_1' }],
 		});
-		expect(request.body).toEqual({ item_ids: ['lt_2', 'lt_1'] });
+		expect(request.body).toEqual({ items: ['lt_2', 'lt_1'] });
 	});
 
 	it('refuses an empty list before anything is sent', async () => {

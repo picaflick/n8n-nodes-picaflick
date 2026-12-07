@@ -1,4 +1,5 @@
 import type { OperationRow } from '../../shared/operations';
+import { socialActivityRow } from '../../shared/socialActivity';
 
 export const movieOperations: OperationRow[] = [
 	{
@@ -30,10 +31,11 @@ export const movieOperations: OperationRow[] = [
 		name: 'Get Review Activity',
 		action: 'Get the reviews of a movie',
 		description:
-			'Get the reviews of a movie you can see, yours first, with their comment counts. Outputs one item per review, with its watch ID and reviewer ID.',
+			'Get the reviews of a movie you can see, yours first, with their comment counts. For everything else you and your friends did with it, use Get Social Activity. Outputs one item per review, with its watch ID and reviewer ID.',
 		routes: [{ method: 'GET', path: '/movies/{movie_id}/review-activity', scope: 'watches:read' }],
 		pages: true,
 	},
+	socialActivityRow('movie'),
 	{
 		value: 'getSimilar',
 		name: 'Get Similar',

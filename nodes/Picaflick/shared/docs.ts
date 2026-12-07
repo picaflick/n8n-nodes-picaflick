@@ -18,8 +18,6 @@ export const DOCS_RUNS = concept('runs');
 export const DOCS_SHARED_WATCHLISTS = concept('shared-watchlists');
 export const DOCS_TEXT_FORMATTING = concept('text-formatting');
 export const DOCS_AUTHENTICATION = `${PICAFLICK_ORIGIN}/docs/api/authentication`;
-/** The page about this node on picaflick.app, and both credentials' documentationUrl. */
-export const DOCS_N8N = `${PICAFLICK_ORIGIN}/docs/api/n8n`;
 
 /** Every docs URL above, for the tests and the link check. */
 export const DOCS_PAGES: readonly string[] = [
@@ -33,13 +31,16 @@ export const DOCS_PAGES: readonly string[] = [
 	DOCS_SHARED_WATCHLISTS,
 	DOCS_TEXT_FORMATTING,
 	DOCS_AUTHENTICATION,
-	DOCS_N8N,
 ];
 
 /** The package's README on GitHub. */
 export const README_URL = 'https://github.com/picaflick/n8n-nodes-picaflick';
 /** The README section the Reorder notice links to (its "Reordering a list" heading). */
 export const README_REORDERING_A_LIST = `${README_URL}#reordering-a-list`;
+/** The access token credential's documentationUrl: the README's setup steps for a token. */
+export const README_ACCESS_TOKEN = `${README_URL}#connecting-with-an-access-token`;
+/** The OAuth2 credential's documentationUrl: the README's setup steps for OAuth2. */
+export const README_OAUTH2 = `${README_URL}#connecting-with-oauth2`;
 
 /**
  * Every page the node may link to from a hint or a notice: the docs pages and
@@ -68,7 +69,6 @@ const HINT_TEXT: Readonly<Record<string, string>> = {
 	[DOCS_SHARED_WATCHLISTS]: 'Click here to learn how shared watchlists work',
 	[DOCS_TEXT_FORMATTING]: 'Click here to see the text formatting you can use',
 	[DOCS_AUTHENTICATION]: 'Click here to learn how to connect to Picaflick',
-	[DOCS_N8N]: 'Click here to read the guide to this node',
 };
 
 /** A field's `hint` linking to a docs page: one whole link, `Click here to ...`. */

@@ -19,6 +19,7 @@ import {
 	ratingField,
 	resource,
 	reviewField,
+	runIdField,
 	runModeField,
 	watchedAtFields,
 	watchedWithCreateField,
@@ -30,6 +31,15 @@ import { watchOperations } from './operations';
 import { refuseEmptyUpdate, updateFields } from './update';
 
 const MARKS = ['markSeasonWatched', 'markShowWatched'];
+
+/** Move to Run's run: required, since moving the watch is all the operation does. */
+const moveRunIdField: INodeProperties = {
+	...runIdField(
+		'The run to move your row of the watch into, as a run ID like ru_7k2m, which Show Progress Get Runs outputs. It must be one of your runs of the same show.',
+	),
+	required: true,
+	displayOptions: showFor({ resource, operations: ['moveToRun'] }),
+};
 
 const createFields: INodeProperties[] = [
 	{
@@ -64,6 +74,9 @@ const createFields: INodeProperties[] = [
 			watchedWithCreateField,
 			ratingField,
 			reviewField,
+			runIdField(
+				'For an episode: the run of its show to log into, as a run ID like ru_7k2m, which Show Progress Get Runs outputs. Left empty, your current run.',
+			),
 			runModeField,
 			...watchedAtFields('additionalFields', 'When you watched it. Left out, the watch has no date.'),
 		],
@@ -81,7 +94,12 @@ const createManyFields: INodeProperties[] = [
 		placeholder: 'Add Field',
 		default: {},
 		displayOptions: showFor({ resource, operations: ['createMany'] }),
-		options: [runModeField],
+		options: [
+			runIdField(
+				'The run every episode goes into, as a run ID like ru_7k2m, which Show Progress Get Runs outputs. Left empty, your current run of each show.',
+			),
+			runModeField,
+		],
 	},
 	idempotencyOption({ resource, operations: ['createMany'] }),
 ];
@@ -112,6 +130,9 @@ const markFields: INodeProperties[] = [
 		displayOptions: showFor({ resource, operations: MARKS }),
 		options: [
 			watchedWithMarkField,
+			runIdField(
+				'The run of the show to log into, as a run ID like ru_7k2m, which Show Progress Get Runs outputs. Left empty, your current run.',
+			),
 			runModeField,
 			...watchedAtFields(
 				'additionalFields',
@@ -151,6 +172,7 @@ export const watchResource: ResourceModule = {
 				markShowWatched: {
 					request: { method: 'POST', url: `=/shows/${pathParam('showId')}/mark-watched` },
 				},
+				moveToRun: { request: { method: 'PATCH', url: `=/watches/${pathParam('watchId')}` } },
 				update: {
 					request: { method: 'PATCH', url: `=/watches/${pathParam('watchId')}` },
 					send: { preSend: [refuseEmptyUpdate] },
@@ -162,7 +184,8 @@ export const watchResource: ResourceModule = {
 		...createFields,
 		...createManyFields,
 
-		watchIdField(['delete', 'get', 'getReviewComments', 'update']),
+		watchIdField(['delete', 'get', 'getReviewComments', 'moveToRun', 'update']),
+		moveRunIdField,
 		includeField('GET /watches/{watch_id}', { resource, operations: ['get'] }),
 
 		userIdField({
@@ -186,7 +209,7 @@ export const watchResource: ResourceModule = {
 
 		...markFields,
 
-		includeField('PATCH /watches/{watch_id}', { resource, operations: ['update'] }),
+		includeField('PATCH /watches/{watch_id}', { resource, operations: ['moveToRun', 'update'] }),
 		updateFields,
 	],
 };

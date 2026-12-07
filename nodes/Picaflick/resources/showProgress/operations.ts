@@ -1,7 +1,29 @@
 import type { OperationRow } from '../../shared/operations';
 
-/** The Show Progress operations. Writes always go to you (`me`). */
+/**
+ * The Show Progress operations. Writes always go to you (`me`). Start Over and
+ * Update Run keep the values they had as Start Rewatch and Update Rewatch, so
+ * saved workflows still open on them.
+ */
 export const showProgressOperations: OperationRow[] = [
+	{
+		value: 'addRun',
+		name: 'Add Run',
+		action: 'Add a past run of a show',
+		description:
+			'Add a time you went through a show before, in your show progress: some episodes, one season, or the whole show, each a watch or a skip. Your current run stays current. Outputs one item, the new run.',
+		routes: [{ method: 'POST', path: '/users/{user_id}/shows/{show_id}/runs', scope: 'watches:write' }],
+		keyed: true,
+	},
+	{
+		value: 'deleteRun',
+		name: 'Delete Run',
+		action: 'Delete a run of a show',
+		description:
+			'Delete one of your runs of a show, with the watches and skips in it, from your show progress. Outputs one item, { "deleted": true }.',
+		routes: [{ method: 'DELETE', path: '/users/{user_id}/shows/{show_id}/runs/{run_id}', scope: 'watches:write' }],
+		keyed: true,
+	},
 	{
 		value: 'get',
 		name: 'Get',
@@ -30,17 +52,17 @@ export const showProgressOperations: OperationRow[] = [
 	{
 		value: 'getRuns',
 		name: 'Get Runs',
-		action: "Get a user's runs and rewatches of a show",
+		action: "Get a user's runs of a show",
 		description:
-			"Get each time a person went through a show, newest first, from their show progress. Outputs one item per run.",
+			'Get each time a person went through a show, from their show progress: the current run first, then the others by date. Outputs one item per run.',
 		routes: [{ method: 'GET', path: '/users/{user_id}/shows/{show_id}/runs', scope: 'watches:read' }],
 	},
 	{
 		value: 'startRewatch',
-		name: 'Start Rewatch',
-		action: 'Start a rewatch of a show',
+		name: 'Start Over',
+		action: 'Start a show over',
 		description:
-			'Start your next run of a show, ending the current one, in your show progress. Outputs one item, the new run.',
+			'Start a show over from the first episode, in your show progress: a new current run with nothing in it yet. Outputs one item, the new run.',
 		routes: [{ method: 'POST', path: '/users/{user_id}/shows/{show_id}/runs', scope: 'watches:write' }],
 		keyed: true,
 	},
@@ -54,13 +76,11 @@ export const showProgressOperations: OperationRow[] = [
 	},
 	{
 		value: 'updateRewatch',
-		name: 'Update Rewatch',
-		action: 'Stop, resume, or complete a rewatch of a show',
+		name: 'Update Run',
+		action: 'Stop, resume, or switch a run of a show',
 		description:
-			'Stop, resume, or complete your latest run of a show, in your show progress. Outputs one item, the run, or no_run_left: true when no run is left.',
-		routes: [
-			{ method: 'PATCH', path: '/users/{user_id}/shows/{show_id}/runs/current', scope: 'watches:write' },
-		],
+			'Stop or resume your current run of a show, or make another of your runs the current one, in your show progress. Outputs one item, your show progress after the change.',
+		routes: [{ method: 'PATCH', path: '/users/{user_id}/shows/{show_id}/runs/{run_id}', scope: 'watches:write' }],
 		keyed: true,
 	},
 ];

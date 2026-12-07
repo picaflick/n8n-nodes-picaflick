@@ -8,7 +8,7 @@ const LABEL = 'Friend Names or IDs';
 /**
  * Why the API would refuse these friends for the shared read, or `undefined`
  * when it would take them. The backend refuses more than 10, the caller
- * (`me`, who is always compared), and anyone named twice, each with a 400
+ * (`me`, who is always compared), and anyone named twice, each with a 422
  * `invalid_parameter` that does not say which entry was wrong.
  */
 export function sharedFriendsProblem(value: unknown): string | undefined {

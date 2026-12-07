@@ -1,6 +1,12 @@
 # Weekly: pull the live spec and run the contract tests against it. A new
 # route, a changed scope, or a changed limit shows up here before a user
 # notices. When a run fails, it opens an issue (or comments on the open one).
+#
+# Until Picaflick turns public API access on, the live spec answers 401 to
+# anyone. The first step sees that and the run ends there, with a notice, so
+# the weekly run does not open an issue every Monday. Any other answer runs
+# the check. Refresh spec/v1-public.json from the backend repo's
+# backend/openapi/v1-public.json by hand meanwhile.
 name: Live spec
 
 on:
@@ -17,21 +23,37 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
+      - name: Check the live spec is open
+        id: open
+        run: |
+          status=$(curl -s -o /dev/null -w '%{http_code}' https://picaflick.app/api/v1/openapi.json)
+          if [ "$status" = "401" ]; then
+            echo "::notice::The live spec answers 401 until public API access is on, so there is nothing to check yet."
+            echo "open=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "open=true" >> "$GITHUB_OUTPUT"
+          fi
+
       - uses: actions/checkout@v4
+        if: steps.open.outputs.open == 'true'
 
       - name: Set up Node.js
+        if: steps.open.outputs.open == 'true'
         uses: actions/setup-node@v4
         with:
           node-version: '24'
           cache: 'npm'
 
       - name: Install dependencies
+        if: steps.open.outputs.open == 'true'
         run: 'npm ci'
 
       - name: Pull the live spec
+        if: steps.open.outputs.open == 'true'
         run: 'npm run spec:pull'
 
       - name: Run the contract tests against it
+        if: steps.open.outputs.open == 'true'
         run: 'npx vitest run test/contract.test.ts test/contract-coverage.test.ts test/enums.test.ts'
 
       - name: Open an issue

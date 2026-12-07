@@ -1,7 +1,7 @@
 {
 	"type": "object",
 	"properties": {
-		"item_ids": {
+		"items": {
 			"type": "array",
 			"items": {
 				"type": "string"

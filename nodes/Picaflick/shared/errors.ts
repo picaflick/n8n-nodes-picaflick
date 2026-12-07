@@ -57,6 +57,11 @@ interface ApiErrorBody {
 export interface ErrorContext {
 	/** The node's Authentication value: `accessToken` (a personal token) or `oAuth2`. */
 	authentication?: unknown;
+	/**
+	 * The body's list a refused batch indexes: `items` (Watch Create Many) or
+	 * `episodes` (Show Progress Add Run). Left out, `items`.
+	 */
+	list?: string;
 	/** The scope the request needed, when the answer names none. */
 	scope?: string;
 }
@@ -123,13 +128,18 @@ function namesInProse(names: string[]): string {
  * adds each with its reason, joined with "; " since n8n's output panel drops
  * line breaks.
  */
-function describeRefusedBatch(error: NodeApiError, itemErrors: ItemError[], apiMessage: string | undefined): void {
-	const names = itemErrors.map((item) => `items[${String(item.index)}]`);
+function describeRefusedBatch(
+	error: NodeApiError,
+	itemErrors: ItemError[],
+	apiMessage: string | undefined,
+	list = 'items',
+): void {
+	const names = itemErrors.map((item) => `${list}[${String(item.index)}]`);
 	const who = names.length <= MAX_NAMED_ITEMS ? namesInProse(names) : `${names.length} items`;
 	error.message = `The batch was refused: ${who} could not be logged`;
 	const entries = itemErrors
 		.slice(0, MAX_LISTED_ITEM_ERRORS)
-		.map((item) => `items[${String(item.index)}]: ${String(item.message ?? '')} (${String(item.code ?? '')})`);
+		.map((item) => `${list}[${String(item.index)}]: ${String(item.message ?? '')} (${String(item.code ?? '')})`);
 	if (itemErrors.length > MAX_LISTED_ITEM_ERRORS) {
 		entries.push(`and ${itemErrors.length - MAX_LISTED_ITEM_ERRORS} more, listed in the error data.`);
 	}
@@ -137,22 +147,40 @@ function describeRefusedBatch(error: NodeApiError, itemErrors: ItemError[], apiM
 }
 
 /**
+ * The switch that grants each scope on Picaflick's consent screen, in the
+ * screen's own words (the website's `api_consentApp*` strings). The OAuth2
+ * credential asks for every scope, and the screen shows each as a switch of
+ * its own, all on to start. A change switch keeps its see switch on, so
+ * leaving the change on is enough for a write.
+ */
+export const CONSENT_SWITCHES: Readonly<Record<string, string>> = {
+	'catalog:read': 'Look up movies, shows, and people',
+	'watchlist:read': 'See your watchlist',
+	'watchlist:write': 'Change your watchlist',
+	'watches:read': 'See your watches',
+	'watches:write': 'Log, edit, and delete watches',
+	'lists:read': 'See your lists',
+	'lists:write': 'Change your lists',
+	'library:read': 'See your libraries',
+	'library:write': 'Change your libraries',
+	'profile:read': 'See your profile and settings',
+	'profile:write': 'Change your settings',
+	'friends:read': "See friends' content",
+};
+
+/**
  * How to get a missing scope, by credential. A token's scopes are fixed when
- * it is made, so a new token is needed. An OAuth2 connection's are picked on
- * the consent screen: Full read and write covers every scope but friends:read,
- * which is its own switch; Read only covers every read; Custom sets each area.
+ * it is made, so a new token is needed. An OAuth2 connection holds the
+ * switches left on at the consent screen, so it is connected again with the
+ * scope's switch left on.
  */
 function howToGrant(scope: string, token: boolean): string {
 	if (token) {
 		return `Make a new access token that holds ${scope} at ${PICAFLICK_ORIGIN}/account/api, and put it in the credential.`;
 	}
-	const choice =
-		scope === 'friends:read'
-			? "turn on See friends' content"
-			: scope.endsWith(':write')
-				? 'pick Full read and write, or Custom with its area set to Read & Write'
-				: 'pick Full read and write, Read only, or Custom with its area set to Read';
-	return `Connect the credential again, and on the consent screen ${choice}.`;
+	const label = CONSENT_SWITCHES[scope];
+	const which = label ? `"${label}" switched on` : `the switch for ${scope} on`;
+	return `Connect the credential again, and on the consent screen leave ${which}.`;
 }
 
 /**
@@ -178,7 +206,7 @@ export function describeApiError(error: unknown, context: ErrorContext = {}): un
 		typeof body?.error?.message === 'string' && body.error.message ? body.error.message : undefined;
 	const details = body?.error?.details ?? {};
 	if (code === 'batch_rejected' && Array.isArray(details.item_errors) && details.item_errors.length) {
-		describeRefusedBatch(error, details.item_errors as ItemError[], apiMessage);
+		describeRefusedBatch(error, details.item_errors as ItemError[], apiMessage, context.list);
 		return error;
 	}
 	const challenged = challengedScope(error);
@@ -207,8 +235,10 @@ export function operationContext(
 	requestOptions: DeclarativeRestApiSettings.ResultOptions,
 ): ErrorContext {
 	const parameter = (name: string, fallback: string) => context.getNodeParameter(name, fallback);
+	const body = requestOptions.options.body as Record<string, unknown> | undefined;
 	return {
 		authentication: parameter('authentication', 'oAuth2'),
+		list: Array.isArray(body?.episodes) ? 'episodes' : 'items',
 		scope: routeScope(
 			parameter('resource', ''),
 			parameter('operation', ''),

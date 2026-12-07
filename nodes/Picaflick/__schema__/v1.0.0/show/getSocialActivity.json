@@ -1,0 +1,263 @@
+{
+	"type": "object",
+	"properties": {
+		"id": {
+			"type": "string"
+		},
+		"level": {
+			"type": "string"
+		},
+		"list": {
+			"type": "object",
+			"properties": {
+				"id": {
+					"type": "string"
+				},
+				"name": {
+					"type": "string"
+				}
+			}
+		},
+		"occurred_at": {
+			"type": "string"
+		},
+		"type": {
+			"type": "string"
+		},
+		"user": {
+			"type": "object",
+			"properties": {
+				"avatar": {
+					"type": "object",
+					"properties": {
+						"large": {
+							"type": "string"
+						},
+						"medium": {
+							"type": "string"
+						},
+						"small": {
+							"type": "string"
+						}
+					}
+				},
+				"display_name": {
+					"type": "string"
+				},
+				"id": {
+					"type": "string"
+				},
+				"username": {
+					"type": "string"
+				}
+			}
+		},
+		"user_id": {
+			"type": "string"
+		},
+		"watch": {
+			"type": "object",
+			"properties": {
+				"content_id": {
+					"type": "string"
+				},
+				"content_type": {
+					"type": "string"
+				},
+				"id": {
+					"type": "string"
+				},
+				"kind": {
+					"type": "string"
+				},
+				"ordered_at": {
+					"type": "string"
+				},
+				"participants": {
+					"type": "array",
+					"items": {
+						"type": "object",
+						"properties": {
+							"can_view_review": {
+								"type": "boolean"
+							},
+							"comment_count": {
+								"type": "integer"
+							},
+							"comments_next_cursor": {
+								"type": "string"
+							},
+							"contains_spoiler": {
+								"type": "boolean"
+							},
+							"first_comments": {
+								"type": "array",
+								"items": {
+									"type": "object",
+									"properties": {
+										"author": {
+											"type": "object",
+											"properties": {
+												"avatar": {
+													"type": "object",
+													"properties": {
+														"large": {
+															"type": "string"
+														},
+														"medium": {
+															"type": "string"
+														},
+														"small": {
+															"type": "string"
+														}
+													}
+												},
+												"display_name": {
+													"type": "string"
+												},
+												"id": {
+													"type": "string"
+												},
+												"username": {
+													"type": "string"
+												}
+											}
+										},
+										"author_id": {
+											"type": "string"
+										},
+										"body": {
+											"type": "string"
+										},
+										"contains_spoiler": {
+											"type": "boolean"
+										},
+										"created_at": {
+											"type": "string"
+										},
+										"id": {
+											"type": "string"
+										},
+										"is_edited": {
+											"type": "boolean"
+										},
+										"reviewer_id": {
+											"type": "string"
+										},
+										"watch_id": {
+											"type": "string"
+										}
+									}
+								}
+							},
+							"rating": {
+								"type": "integer"
+							},
+							"reactions": {
+								"type": "array",
+								"items": {
+									"type": "object",
+									"properties": {
+										"created_at": {
+											"type": "string"
+										},
+										"emoji": {
+											"type": "string"
+										},
+										"id": {
+											"type": "string"
+										},
+										"reactor": {
+											"type": "object",
+											"properties": {
+												"avatar": {
+													"type": "object",
+													"properties": {
+														"large": {
+															"type": "string"
+														},
+														"medium": {
+															"type": "string"
+														},
+														"small": {
+															"type": "string"
+														}
+													}
+												},
+												"display_name": {
+													"type": "string"
+												},
+												"id": {
+													"type": "string"
+												},
+												"username": {
+													"type": "string"
+												}
+											}
+										},
+										"reactor_id": {
+											"type": "string"
+										},
+										"reviewer_id": {
+											"type": "string"
+										},
+										"watch_id": {
+											"type": "string"
+										}
+									}
+								}
+							},
+							"review": {
+								"type": "string"
+							},
+							"run_id": {
+								"type": "string"
+							},
+							"source": {
+								"type": "string"
+							},
+							"status": {
+								"type": "string"
+							},
+							"user": {
+								"type": "object",
+								"properties": {
+									"avatar": {
+										"type": "object",
+										"properties": {
+											"large": {
+												"type": "string"
+											},
+											"medium": {
+												"type": "string"
+											},
+											"small": {
+												"type": "string"
+											}
+										}
+									},
+									"display_name": {
+										"type": "string"
+									},
+									"id": {
+										"type": "string"
+									},
+									"username": {
+										"type": "string"
+									}
+								}
+							},
+							"user_id": {
+								"type": "string"
+							}
+						}
+					}
+				},
+				"watched_at": {
+					"type": "string"
+				}
+			}
+		}
+	},
+	"version": 1
+}

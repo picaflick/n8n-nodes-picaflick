@@ -9,7 +9,12 @@ import { describe, expect, it } from 'vitest';
 import type { INodeProperties, INodePropertyOptions } from 'n8n-workflow';
 import { Picaflick } from '../nodes/Picaflick/Picaflick.node';
 import { operations } from '../nodes/Picaflick/shared/operations';
-import { README_REORDERING_A_LIST, README_URL } from '../nodes/Picaflick/shared/docs';
+import {
+	README_ACCESS_TOKEN,
+	README_OAUTH2,
+	README_REORDERING_A_LIST,
+	README_URL,
+} from '../nodes/Picaflick/shared/docs';
 import { listRepoDir, readDoc, readRepoFile, repoPathExists } from '../scripts/read-doc.mjs';
 import {
 	extractOperationsTable,
@@ -56,9 +61,9 @@ describe('the README operations table', () => {
 		expect(table).toBe(renderOperationsTable(rowsFromNode()));
 	});
 
-	it('lists all 66 operations', () => {
-		expect(rowsFromNode()).toHaveLength(66);
-		expect(extractOperationsTable(readme)?.split('\n').filter((line) => line.startsWith('| ')).length).toBe(67);
+	it('lists all 74 operations', () => {
+		expect(rowsFromNode()).toHaveLength(74);
+		expect(extractOperationsTable(readme)?.split('\n').filter((line) => line.startsWith("| ")).length).toBe(75);
 	});
 
 	it('is what the generator builds from docs/operations.md, the spec, and the resource order', () => {
@@ -141,6 +146,13 @@ describe('README links', () => {
 		expect(headingAnchors.has('reordering-a-list')).toBe(true);
 		expect(README_REORDERING_A_LIST).toBe(`${README_URL}#reordering-a-list`);
 	});
+
+	it.each([[README_ACCESS_TOKEN], [README_OAUTH2]])(
+		'the credential link %s names a heading',
+		(url) => {
+			expect(headingAnchors.has(url.split('#')[1])).toBe(true);
+		},
+	);
 
 	it.each(
 		[...links.map((link) => link.target), ...htmlTargets]

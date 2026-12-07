@@ -14,6 +14,7 @@ import {
 	singlePage,
 } from '../../shared/fields';
 import { creditFilters, episodeNumberField, imageFilters, seasonNumberField } from './fields';
+import { socialActivityFields } from '../../shared/socialActivity';
 import { showOperations } from './operations';
 
 const GET_REGION_DESCRIPTION =
@@ -42,6 +43,7 @@ export const showResource: ResourceModule = {
 				getEpisodes: { request: { method: 'GET', url: `${showUrl}/episodes` } },
 				getImages: { request: { method: 'GET', url: `${showUrl}/images` } },
 				getReviewActivity: { request: { method: 'GET', url: `${showUrl}/review-activity` } },
+				getSocialActivity: { request: { method: 'GET', url: `${showUrl}/social-activity` } },
 				getSeason: {
 					request: { method: 'GET', url: `${showUrl}/seasons/${pathParam('seasonNumber')}` },
 				},
@@ -115,6 +117,7 @@ export const showResource: ResourceModule = {
 
 		// Get Review Activity
 		includeOptions('GET /shows/{show_id}/review-activity', { resource, operations: ['getReviewActivity'] }),
+		...socialActivityFields(resource, 'show'),
 
 		// Get Season
 		includeField('GET /shows/{show_id}/seasons/{season_number}', { resource, operations: ['getSeason'] }),

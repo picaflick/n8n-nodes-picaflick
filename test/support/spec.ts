@@ -38,6 +38,14 @@ const METHODS = ['get', 'post', 'put', 'patch', 'delete'] as const;
 
 const paths = spec.paths as unknown as Record<string, Record<string, SpecOperation>>;
 
+/** Every scope an app can ask for, as the spec's OAuth scheme lists them. */
+export function specOAuthScopes(): string[] {
+	const schemes = spec.components.securitySchemes as unknown as {
+		oauth2: { flows: { authorizationCode: { scopes: Record<string, string> } } };
+	};
+	return Object.keys(schemes.oauth2.flows.authorizationCode.scopes);
+}
+
 export function specOperation(method: string, path: string): SpecOperation | undefined {
 	return paths[path]?.[method.toLowerCase()];
 }

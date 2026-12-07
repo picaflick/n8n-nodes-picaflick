@@ -25,6 +25,16 @@ const creditFilters: INodeProperties = {
 	displayOptions: showFor({ resource, operations: ['getCredits'] }),
 	options: [
 		{
+			displayName: 'Appearances',
+			name: 'appearances',
+			type: 'options',
+			options: QUERY_ENUMS['GET /people/{person_id}/credits'].appearances,
+			default: 'include',
+			description:
+				'Whether to list titles where the person only appears as themselves, in archive footage, or in a credit like Thanks: Include lists them with every title, Only lists them alone. Not added, they are left out.',
+			routing: { send: { type: 'query', property: 'appearances' } },
+		},
+		{
 			displayName: 'Credit Type',
 			name: 'creditType',
 			type: 'options',
@@ -39,7 +49,7 @@ const creditFilters: INodeProperties = {
 			type: 'string',
 			default: '',
 			placeholder: 'e.g. Directing',
-			description: 'Only credits in this department, matched exactly, like Directing or Writing',
+			description: 'Only titles where one of their roles is in this department, matched exactly, like Directing or Writing',
 			routing: {
 				send: {
 					type: 'query',
@@ -73,7 +83,7 @@ const creditSort: INodeProperties = {
 	type: 'options',
 	options: QUERY_ENUMS['GET /people/{person_id}/credits'].sort,
 	default: '-popularity',
-	description: 'The order of the credits',
+	description: 'The order of the titles',
 	displayOptions: showFor({ resource, operations: ['getCredits'] }),
 	routing: { send: { type: 'query', property: 'sort' } },
 };
@@ -107,6 +117,7 @@ export const personResource: ResourceModule = {
 		...returnAllAndLimit({ resource, operations: ['getCredits'], max: 100 }),
 		creditSort,
 		creditFilters,
-		includeOptions('GET /people/{person_id}/credits', { resource, operations: ['getCredits'] }),
+		// total_count and counts describe the whole list, not one title, so no item would hold them.
+		includeOptions('GET /people/{person_id}/credits', { resource, operations: ['getCredits'] }, { omit: ['counts', 'total_count'] }),
 	],
 };

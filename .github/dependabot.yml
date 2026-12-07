@@ -7,6 +7,19 @@ updates:
     groups:
       minor-and-patch:
         update-types: ["minor", "patch"]
+    # These follow the n8n version the node targets (n8n 2.49 today), so a new
+    # major moves by hand when that target moves, never on its own.
+    ignore:
+      - dependency-name: "n8n-core"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "n8n-workflow"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "@n8n/node-cli"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "typescript"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "eslint"
+        update-types: ["version-update:semver-major"]
 
   - package-ecosystem: "github-actions"
     directory: "/"

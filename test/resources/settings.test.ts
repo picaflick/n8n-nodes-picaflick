@@ -394,10 +394,10 @@ describe('Settings: Update Streaming Services', () => {
 		await expectRefusedBeforeAnyRequest('={{ $json.ids }}', 'entry 1 must be an ID', items([8]));
 		await expectRefusedBeforeAnyRequest(
 			'={{ $json.ids }}',
-			'entry 2 must be a streaming service ID like pv_8',
+			'entry 2 must be a streaming service ID like pv_0008',
 			items(['pv_8', 'lb_3h']),
 		);
-		await expectRefusedBeforeAnyRequest('netflix', 'entry 1 must be a streaming service ID like pv_8');
+		await expectRefusedBeforeAnyRequest('netflix', 'entry 1 must be a streaming service ID like pv_0008');
 	});
 
 	it('refuses text that is not valid JSON, before any request', async () => {

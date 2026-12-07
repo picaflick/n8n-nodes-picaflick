@@ -13,7 +13,7 @@ export const personOperations: OperationRow[] = [
 		name: 'Get Credits',
 		action: "Get a person's credits",
 		description:
-			'Get the movies and shows a person acted in or worked on. Outputs one item per credit, with the title in content_id.',
+			'Get the movies and shows a person acted in or worked on, most popular first. Outputs one item per title, with the title in content_id and every role the person had on it in roles.',
 		routes: [{ method: 'GET', path: '/people/{person_id}/credits', scope: 'catalog:read' }],
 		pages: true,
 	},

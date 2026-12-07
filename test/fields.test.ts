@@ -4,7 +4,6 @@ import {
 	catalogIdField,
 	deletedOutput,
 	idempotencyOption,
-	noContentOutput,
 	includeField,
 	operationOption,
 	pathParam,
@@ -68,12 +67,12 @@ const rows: OperationRow[] = [
 		routes: [{ method: 'DELETE', path: '/lists/{list_id}', scope: 'lists:write' }],
 	},
 	{
-		value: 'stopRewatch',
-		name: 'Stop Rewatch',
-		action: 'Stop a rewatch',
-		description: 'Stop a rewatch',
+		value: 'stopRun',
+		name: 'Stop Run',
+		action: 'Stop a run',
+		description: 'Stop a run',
 		routes: [
-			{ method: 'PATCH', path: '/users/{user_id}/shows/{show_id}/runs/current', scope: 'watches:write' },
+			{ method: 'PATCH', path: '/users/{user_id}/shows/{show_id}/runs/{run_id}', scope: 'watches:write' },
 		],
 		keyed: true,
 	},
@@ -114,13 +113,12 @@ const properties: INodeProperties[] = [
 			},
 			createList: { request: { method: 'POST', url: '/lists', body: { name: 'Test' } } },
 			deleteList: { request: { method: 'DELETE', url: '/lists/li_1' }, ...deletedOutput() },
-			stopRewatch: {
+			stopRun: {
 				request: {
 					method: 'PATCH',
 					url: '/users/me/shows/sh_1/runs/current',
 					body: { status: 'stopped' },
 				},
-				...noContentOutput({ no_run_left: true }),
 			},
 			whereToWatch: {
 				request: { method: 'GET', url: `=/movies/${pathParam('movieId')}/where-to-watch` },
@@ -139,7 +137,7 @@ const properties: INodeProperties[] = [
 	...returnAllAndLimit({ ...scope('getCredits'), max: 100 }),
 	userIdField(scope('getProgress')),
 	regionField(scope('whereToWatch')),
-	idempotencyOption(scope('createList', 'stopRewatch')),
+	idempotencyOption(scope('createList', 'stopRun')),
 ];
 
 const builtNode: INodeType = {
@@ -179,7 +177,7 @@ describe('operationOption', () => {
 			'Get Progress',
 			'Get Services',
 			'Get Where to Watch',
-			'Stop Rewatch',
+			'Stop Run',
 		]);
 		const get = option.options?.find((o) => 'value' in o && o.value === 'get');
 		expect(get).toMatchObject({ action: 'Get a person', description: 'Get a person by ID' });
@@ -361,6 +359,16 @@ describe('includeField', () => {
 	it('refuses a route that takes no include', () => {
 		expect(() => includeField('GET /users/me', scope('get'))).toThrow(/takes no include/);
 	});
+
+	it('names the scopes a group needs beyond the route, from the spec', () => {
+		expect(includeField('GET /movies/{movie_id}', scope('get')).description).toMatch(
+			/From a token, my_status also needs watches:read and watchlist:read\.$/,
+		);
+		expect(includeField('GET /episodes/{episode_id}', scope('get')).description).toMatch(
+			/From a token, my_status also needs watches:read\.$/,
+		);
+		expect(includeField('GET /people/{person_id}', scope('get')).description).not.toMatch(/also needs/);
+	});
 });
 
 describe('regionField', () => {
@@ -425,10 +433,10 @@ describe('singlePage', () => {
 	it('splits a one-page answer into one item per record and sends no limit', async () => {
 		const { requests, output } = await run(
 			{ operation: 'getServices' },
-			{ responses: [{ body: { items: [{ id: 'pv_8' }, { id: 'pv_9' }], next_cursor: null } }] },
+			{ responses: [{ body: { items: [{ id: 'pv_0008' }, { id: 'pv_0009' }], next_cursor: null } }] },
 		);
 		expect(requests[0].qs).toEqual({});
-		expect(output).toEqual([{ id: 'pv_8' }, { id: 'pv_9' }]);
+		expect(output).toEqual([{ id: 'pv_0008' }, { id: 'pv_0009' }]);
 	});
 });
 
@@ -436,21 +444,6 @@ describe('deletedOutput', () => {
 	it('outputs { deleted: true } for a 204 with no body', async () => {
 		const { output } = await run({ operation: 'deleteList' }, { responses: [{ statusCode: 204 }] });
 		expect(output).toEqual([{ deleted: true }]);
-	});
-});
-
-describe('noContentOutput', () => {
-	it('outputs the answer when the API sends one', async () => {
-		const { output } = await run(
-			{ operation: 'stopRewatch' },
-			{ responses: [{ body: { status: 'stopped', number: 2 } }] },
-		);
-		expect(output).toEqual([{ status: 'stopped', number: 2 }]);
-	});
-
-	it('outputs its own item when the API answers 204', async () => {
-		const { output } = await run({ operation: 'stopRewatch' }, { responses: [{ statusCode: 204 }] });
-		expect(output).toEqual([{ no_run_left: true }]);
 	});
 });
 

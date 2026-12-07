@@ -15,9 +15,11 @@ import { containsSpoilerField, ratingField, resource, reviewField, watchedAtFiel
  * Clearing Watched At sends only `watched_at: null`. The API does not refuse
  * that while a day end is stored: a date write that leaves out watched_day_ends_at
  * clears the stored day end too, so no extra null is needed.
+ *
+ * Contains Spoiler is not clearable: the API refuses `contains_spoiler: null`,
+ * so it is set to false instead, in Update Fields.
  */
 const CLEARABLE = [
-	{ field: 'contains_spoiler', parameter: 'containsSpoiler', name: 'Contains Spoiler' },
 	{ field: 'rating', parameter: 'rating', name: 'Rating' },
 	{ field: 'review', parameter: 'review', name: 'Review' },
 	{ field: 'watched_at', parameter: 'watchedAt', name: 'Watched At' },

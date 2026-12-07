@@ -64,7 +64,18 @@
 		"genres": {
 			"type": "array",
 			"items": {
-				"type": "string"
+				"type": "object",
+				"properties": {
+					"id": {
+						"type": "string"
+					},
+					"name": {
+						"type": "string"
+					},
+					"slug": {
+						"type": "string"
+					}
+				}
 			}
 		},
 		"id": {
@@ -76,10 +87,30 @@
 		"my_status": {
 			"type": "object",
 			"properties": {
-				"skipped_count": {
+				"latest_watch": {
+					"type": "object",
+					"properties": {
+						"contains_spoiler": {
+							"type": "boolean"
+						},
+						"rating": {
+							"type": "integer"
+						},
+						"review": {
+							"type": "string"
+						},
+						"watch_id": {
+							"type": "string"
+						},
+						"watched_at": {
+							"type": "string"
+						}
+					}
+				},
+				"skipped_episode_count": {
 					"type": "integer"
 				},
-				"watched_count": {
+				"watched_episode_count": {
 					"type": "integer"
 				},
 				"watchlist_level": {

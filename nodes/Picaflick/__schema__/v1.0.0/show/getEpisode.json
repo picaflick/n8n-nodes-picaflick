@@ -26,6 +26,26 @@
 			"properties": {
 				"episode_status": {
 					"type": "string"
+				},
+				"latest_watch": {
+					"type": "object",
+					"properties": {
+						"contains_spoiler": {
+							"type": "boolean"
+						},
+						"rating": {
+							"type": "integer"
+						},
+						"review": {
+							"type": "string"
+						},
+						"watch_id": {
+							"type": "string"
+						},
+						"watched_at": {
+							"type": "string"
+						}
+					}
 				}
 			}
 		},

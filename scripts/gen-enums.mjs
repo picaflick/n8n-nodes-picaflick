@@ -102,8 +102,14 @@ function options(values, description, ordered = false) {
 /** Schemas whose values keep the spec's order: it means something. */
 const ORDERED_SCHEMAS = new Set(['WireWatchlistLevel']);
 
+/**
+ * A parameter's or schema's values, when they are text. A flag the API takes
+ * only as `true` (search's `on_my_services`) has `enum: [true]`: the node
+ * offers it as a boolean, so it has no option list.
+ */
 function enumOf(schema) {
-	return schema?.enum ?? schema?.items?.enum;
+	const values = schema?.enum ?? schema?.items?.enum;
+	return values?.every((value) => typeof value === 'string') ? values : undefined;
 }
 
 function resolve(spec, schema) {
@@ -157,6 +163,7 @@ function literal(value, indent = 0) {
 export function generateEnums(spec) {
 	const schemas = spec.components.schemas;
 	const includes = {};
+	const includeScopes = {};
 	const mediaTypes = {};
 	const queryEnums = {};
 	for (const [route, operation] of routes(spec)) {
@@ -165,8 +172,10 @@ export function generateEnums(spec) {
 			const values = enumOf(parameter.schema);
 			if (!values) continue;
 			const list = options(values, parameter.description);
-			if (parameter.name === 'include') includes[route] = list;
-			else if (parameter.name === 'media_type') mediaTypes[route] = list;
+			if (parameter.name === 'include') {
+				includes[route] = list;
+				if (parameter['x-token-scopes']) includeScopes[route] = parameter['x-token-scopes'];
+			} else if (parameter.name === 'media_type') mediaTypes[route] = list;
 			else (queryEnums[route] ??= {})[parameter.name] = list;
 		}
 	}
@@ -222,6 +231,12 @@ export interface SettingsField {
 
 /** The values of each route's \`include\`, by route ('GET /people/{person_id}'). */
 export const INCLUDES: Record<string, EnumOption[]> = ${literal(includes)};
+
+/**
+ * The include groups that need scopes beyond the route's own, by route, then
+ * group (the spec's \`x-token-scopes\`): \`my_status\` on the catalog reads.
+ */
+export const INCLUDE_SCOPES: Record<string, Record<string, string[]>> = ${literal(includeScopes)};
 
 /** The values of each route's \`media_type\` filter, by route. */
 export const MEDIA_TYPES: Record<string, EnumOption[]> = ${literal(mediaTypes)};

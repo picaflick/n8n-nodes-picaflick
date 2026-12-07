@@ -11,7 +11,15 @@ import { resources } from '../nodes/Picaflick/resources';
 import { INCLUDES } from '../nodes/Picaflick/generated/enums';
 
 /** The secondary list reads, whose Include sits in Options. */
-const SECONDARY_READS = ['getCredits', 'getImages', 'getVideos', 'getSimilar', 'getReviewActivity', 'getEpisodes'];
+const SECONDARY_READS = [
+	'getCredits',
+	'getImages',
+	'getVideos',
+	'getSimilar',
+	'getReviewActivity',
+	'getSocialActivity',
+	'getEpisodes',
+];
 
 const ID_PARAMETER: Record<string, string> = {
 	movie: 'movieId',
@@ -40,18 +48,22 @@ describe('Include sits in Options on the secondary list reads', () => {
 	it('covers every secondary list read', () => {
 		expect(secondary.map(({ label }) => label).sort()).toEqual([
 			'Episode Get Review Activity',
+			'Episode Get Social Activity',
 			'Movie Get Credits',
 			'Movie Get Images',
 			'Movie Get Review Activity',
 			'Movie Get Similar',
+			'Movie Get Social Activity',
 			'Movie Get Videos',
 			'Person Get Credits',
 			'Season Get Review Activity',
+			'Season Get Social Activity',
 			'Show Get Credits',
 			'Show Get Episodes',
 			'Show Get Images',
 			'Show Get Review Activity',
 			'Show Get Similar',
+			'Show Get Social Activity',
 			'Show Get Videos',
 		]);
 	});
@@ -64,7 +76,14 @@ describe('Include sits in Options on the secondary list reads', () => {
 	});
 
 	it.each(secondary)('$label: sends the groups picked as one include, and none when unset', async ({ resource, row }) => {
-		const values = INCLUDES[`${row.routes[0].method} ${row.routes[0].path}`].map((option) => String(option.value));
+		// The groups offered: a page-level group the node leaves out (Get Social
+		// Activity's my_latest_watch) is not among them.
+		const include = (shownFor(resource, row.value).find((property) => property.name === 'options')?.options ?? []).find(
+			(option) => (option as INodeProperties).name === 'include',
+		) as INodeProperties | undefined;
+		const values = (include?.options ?? []).map((option) => String((option as { value: unknown }).value));
+		expect(values.length).toBeGreaterThan(0);
+		expect(values.every((value) => INCLUDES[`${row.routes[0].method} ${row.routes[0].path}`].some((o) => o.value === value))).toBe(true);
 		const picked = values.slice(0, 2);
 		const id = { [ID_PARAMETER[resource]]: 'x_1' };
 		const withInclude = await routeOne({

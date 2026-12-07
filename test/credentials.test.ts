@@ -2,10 +2,10 @@ import { describe, expect, it } from 'vitest';
 import type { INodeProperties } from 'n8n-workflow';
 import { PicaflickApi } from '../credentials/PicaflickApi.credentials';
 import { PicaflickOAuth2Api } from '../credentials/PicaflickOAuth2Api.credentials';
-import { DOCS_N8N } from '../nodes/Picaflick/shared/docs';
+import { README_ACCESS_TOKEN, README_OAUTH2 } from '../nodes/Picaflick/shared/docs';
 import { operations } from '../nodes/Picaflick/shared/operations';
 import { API_BASE, PICAFLICK_ORIGIN } from '../nodes/Picaflick/shared/origin';
-import { specOperation, specScope } from './support/spec';
+import { specOAuthScopes, specOperation, specScope } from './support/spec';
 import lightIcon from '../icons/picaflick.svg?raw';
 import darkIcon from '../icons/picaflick.dark.svg?raw';
 
@@ -26,7 +26,7 @@ describe('Picaflick API (access token) credential', () => {
 	it('is named picaflickApi', () => {
 		expect(credential.name).toBe('picaflickApi');
 		expect(credential.displayName).toBe('Picaflick API');
-		expect(credential.documentationUrl).toBe(DOCS_N8N);
+		expect(credential.documentationUrl).toBe(README_ACCESS_TOKEN);
 	});
 
 	it('has one required, hidden Access Token field', () => {
@@ -94,7 +94,7 @@ describe('Picaflick OAuth2 API credential', () => {
 		expect(credential.displayName).toBe('Picaflick OAuth2 API');
 		expect(credential.extends).toEqual(['oAuth2Api']);
 		expect(credential.dynamicClientRegistration).toBe(true);
-		expect(credential.documentationUrl).toBe(DOCS_N8N);
+		expect(credential.documentationUrl).toBe(README_OAUTH2);
 	});
 
 	it('points every URL at the Picaflick origin', () => {
@@ -129,10 +129,14 @@ describe('Picaflick OAuth2 API credential', () => {
 		}
 	});
 
-	it('asks for every scope the node uses', () => {
-		expect(property(credential.properties, 'scope').default).toBe(
-			'catalog:read watches:write watchlist:write lists:write friends:read profile:write',
-		);
+	// Picaflick's consent screen for an API app offers only the scopes the app
+	// asked for, each as a switch the person can turn off. Asking for all of
+	// them, reads included, lets a person pick read-only access or library
+	// access, which the screen could not offer otherwise.
+	it('asks for every scope the API offers, reads included, so the consent screen can offer each', () => {
+		const asked = String(property(credential.properties, 'scope').default).split(' ');
+		expect(asked).toEqual([...new Set(asked)]);
+		expect([...asked].sort()).toEqual([...specOAuthScopes()].sort());
 	});
 
 	it('tells people on older or plain-http n8n to use a token', () => {

@@ -14,9 +14,9 @@
 //   record, so the file is the record's schema;
 // - Mark Season Watched and Mark Show Watched keep their `{ items }` answer whole;
 // - a 204 delete outputs `{ "deleted": true }`;
-// - a 200-or-204 write (Update Rewatch) is described by its 200 answer and
-//   the item the node outputs for the 204 together, since n8n picks a file by
-//   parameter values only and nothing picks the 204 (NO_CONTENT_OUTPUTS);
+// - a 200-or-204 write would be described by its 200 answer and the item the
+//   node outputs for the 204 together, since n8n picks a file by parameter
+//   values only and nothing picks the 204 (NO_CONTENT_OUTPUTS; none today);
 // - a two-route row is described by both routes' items together (User Get's
 //   `/users/me` and `/users/{user_id}`; List Get Many's two give one shape).
 //
@@ -39,20 +39,21 @@ import { fileURLToPath } from 'node:url';
 export const NODE_VERSION = '1.0.0';
 
 /**
- * Rows that answer `{ items }` but output the answer whole: the answer is empty
- * when every aired episode was already watched, and an empty split would
- * output nothing and stop the workflow.
+ * Rows that answer `{ items }` but output the answer whole. Mark Season and
+ * Mark Show Watched: the answer is empty when every aired episode was already
+ * watched, and an empty split would output nothing and stop the workflow.
+ * List Item Reorder: its `items` is the stored order, a list of IDs, not
+ * records.
  */
-export const KEEPS_ITEMS_WHOLE = new Set(['watch markSeasonWatched', 'watch markShowWatched']);
+export const KEEPS_ITEMS_WHOLE = new Set(['listItem reorder', 'watch markSeasonWatched', 'watch markShowWatched']);
 
 /**
- * The item a 200-or-204 write outputs for the 204, as `noContentOutput` in its
- * resource gives it: listed beside the 200 answer's fields. A 200-or-204 row
- * missing here stops the generator.
+ * The item a 200-or-204 write outputs for the 204, listed beside the 200
+ * answer's fields. A 200-or-204 row missing here stops the generator. None
+ * today: Update Run, the last one, answers 200 with your show progress every
+ * time since the runs rework.
  */
-export const NO_CONTENT_OUTPUTS = {
-	'showProgress updateRewatch': { no_run_left: { type: 'boolean' } },
-};
+export const NO_CONTENT_OUTPUTS = {};
 
 const ROW = /^\| `(\w+)` \| `(\w+)` \| ([^|]+?) \| ([^|]+?) \| ([^|]+?) \|$/;
 

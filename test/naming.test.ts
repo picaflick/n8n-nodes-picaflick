@@ -122,9 +122,9 @@ describe.each(resources.filter((r) => r.operations.length).map((r) => [r.name, r
 				resource.operations.map((r) => r.value).sort(),
 			);
 			const names = entries.map((e) => e.name);
-			// Catalog keeps Search, the common one, before Look Up ID,
+			// Catalog keeps Search, the common one, then Look Up ID and Get Genres,
 			// pinned in test/resources/catalog.test.ts and test/descriptions.test.ts.
-			if (resource.value === 'catalog') expect(names).toEqual(['Search', 'Look Up ID']);
+			if (resource.value === 'catalog') expect(names).toEqual(['Search', 'Look Up ID', 'Get Genres']);
 			else expect(names).toEqual([...names].sort((a, b) => a.localeCompare(b)));
 			expect(entries.map((e) => e.value)).toContain(option?.default);
 		});
