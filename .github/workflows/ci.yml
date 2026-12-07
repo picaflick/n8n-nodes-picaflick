@@ -19,7 +19,7 @@ jobs:
       - uses: actions/checkout@v4
 
       - name: Set up Node.js
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v7
         with:
           # n8n 2.x requires Node 24 (n8n-workflow's isolated-vm needs it).
           node-version: '24'
