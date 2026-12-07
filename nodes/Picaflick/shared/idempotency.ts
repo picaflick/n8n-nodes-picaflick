@@ -1,7 +1,8 @@
 /**
- * Idempotency keys for the nine writes that take one (Create and Create Many
- * watches, Mark Show and Mark Season Watched, Start and Update Rewatch,
- * Watchlist Restore, List Create, and List Item Add).
+ * Idempotency keys for the writes that take one (Create and Create Many
+ * watches, Mark Show and Mark Season Watched, Show Progress Start Over,
+ * Update Run, Add Run, and Delete Run, Watchlist Restore, List Create, and
+ * List Item Add: the rows marked `keyed`).
  *
  * By default the key is the SHA-256 of the execution id, the node id, the run
  * index, the item index, and the resource and operation, shaped as a UUID. A

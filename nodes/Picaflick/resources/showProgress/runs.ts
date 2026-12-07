@@ -102,7 +102,7 @@ export const changeField: INodeProperties = {
 			name: 'Stop',
 			value: 'stop',
 			description:
-				'Stop the run where it is. Only the current run. Stopping a rewatch with nothing in it yet removes it, and your progress then reads as the run before.',
+				'Stop the run where it is. Only the current run. Stopping a run you started over, with nothing in it yet, removes it, and your progress then reads as the run before.',
 		},
 	],
 	default: 'stop',

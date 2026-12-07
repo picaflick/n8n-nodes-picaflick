@@ -32,7 +32,7 @@ export function socialActivityRow(kind: Kind): OperationRow {
 		value: 'getSocialActivity',
 		name: 'Get Social Activity',
 		action: `Get what you and your friends did with ${ARTICLE[kind]} ${kind}`,
-		description: `Get what you and your friends did with ${ARTICLE[kind]} ${kind}, by the ${kind}'s ID: watches, watchlist adds and removals, and list adds, newest first. Without friends:read, only your own. Outputs one item per event, with its kind in type.`,
+		description: `Get what you and your friends did with ${ARTICLE[kind]} ${kind}, by the ${kind}'s ID: watches, watchlist adds and removals, and list adds, newest first. Without friends:read, only your own. For reviews and the comments on them, use Get Review Activity. Outputs one item per event, with its kind in type.`,
 		routes: [{ method: 'GET', path: route.replace(/^GET /, ''), scope: 'watches:read' }],
 		pages: true,
 	};

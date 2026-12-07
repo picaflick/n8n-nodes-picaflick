@@ -13,7 +13,7 @@ export const episodeOperations: OperationRow[] = [
 		value: 'getReviewActivity',
 		name: 'Get Review Activity',
 		action: 'Get the reviews of an episode',
-		description: 'Get the reviews of an episode you can see, with their comment counts. Outputs one item per review.',
+		description: 'Get the reviews of an episode you can see, with their comment counts. For everything else you and your friends did with it, use Get Social Activity. Outputs one item per review.',
 		routes: [{ method: 'GET', path: '/episodes/{episode_id}/review-activity', scope: 'watches:read' }],
 		pages: true,
 	},

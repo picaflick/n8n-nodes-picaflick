@@ -199,6 +199,50 @@ export const INCLUDES: Record<string, EnumOption[]> = {
 	],
 };
 
+/**
+ * The include groups that need scopes beyond the route's own, by route, then
+ * group (the spec's `x-token-scopes`): `my_status` on the catalog reads.
+ */
+export const INCLUDE_SCOPES: Record<string, Record<string, string[]>> = {
+	'GET /episodes/{episode_id}': {
+		my_status: [
+			'watches:read',
+		],
+	},
+	'GET /movies/{movie_id}': {
+		my_status: [
+			'watches:read',
+			'watchlist:read',
+		],
+	},
+	'GET /seasons/{season_id}': {
+		my_status: [
+			'watches:read',
+		],
+	},
+	'GET /shows/{show_id}': {
+		my_status: [
+			'watches:read',
+			'watchlist:read',
+		],
+	},
+	'GET /shows/{show_id}/episodes': {
+		my_status: [
+			'watches:read',
+		],
+	},
+	'GET /shows/{show_id}/seasons/{season_number}': {
+		my_status: [
+			'watches:read',
+		],
+	},
+	'GET /shows/{show_id}/seasons/{season_number}/episodes/{episode_number}': {
+		my_status: [
+			'watches:read',
+		],
+	},
+};
+
 /** The values of each route's `media_type` filter, by route. */
 export const MEDIA_TYPES: Record<string, EnumOption[]> = {
 	'GET /people/{person_id}/credits': [

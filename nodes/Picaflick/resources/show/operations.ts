@@ -57,7 +57,7 @@ export const showOperations: OperationRow[] = [
 		name: 'Get Review Activity',
 		action: 'Get the reviews of a show',
 		description:
-			"Get the reviews of a show you can see, with their comment counts, by the show's ID. Outputs one item per review.",
+			"Get the reviews of a show you can see, with their comment counts, by the show's ID. For everything else you and your friends did with it, use Get Social Activity. Outputs one item per review.",
 		routes: [{ method: 'GET', path: '/shows/{show_id}/review-activity', scope: 'watches:read' }],
 		pages: true,
 	},

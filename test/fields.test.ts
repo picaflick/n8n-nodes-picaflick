@@ -359,6 +359,16 @@ describe('includeField', () => {
 	it('refuses a route that takes no include', () => {
 		expect(() => includeField('GET /users/me', scope('get'))).toThrow(/takes no include/);
 	});
+
+	it('names the scopes a group needs beyond the route, from the spec', () => {
+		expect(includeField('GET /movies/{movie_id}', scope('get')).description).toMatch(
+			/From a token, my_status also needs watches:read and watchlist:read\.$/,
+		);
+		expect(includeField('GET /episodes/{episode_id}', scope('get')).description).toMatch(
+			/From a token, my_status also needs watches:read\.$/,
+		);
+		expect(includeField('GET /people/{person_id}', scope('get')).description).not.toMatch(/also needs/);
+	});
 });
 
 describe('regionField', () => {

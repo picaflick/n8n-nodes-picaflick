@@ -37,7 +37,8 @@ export const watchlistOperations: OperationRow[] = [
 		value: 'restore',
 		name: 'Restore',
 		action: 'Restore a movie or show to your watchlist',
-		description: 'Put a title you removed back on your watchlist, with its level and add date. Outputs one item, the entry.',
+		description:
+			"Put a title you removed back on your watchlist, with its level and add date. A show you're watching or caught up on is refused. Outputs one item, the entry.",
 		routes: [
 			{ method: 'POST', path: '/users/{user_id}/watchlist/{content_id}/restore', scope: 'watchlist:write' },
 		],

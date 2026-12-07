@@ -6,7 +6,7 @@ export const catalogOperations: OperationRow[] = [
 		name: 'Search',
 		action: 'Search for movies, shows, and people',
 		description:
-			'Search the catalog for movies, shows, and people by title or name, best match first. Outputs one item per match, with its kind in type and its Picaflick ID.',
+			'Search the catalog for movies, shows, and people by title or name, best match first, or list the movies and shows that pass your filters. Outputs one item per match, with its kind in type, its Picaflick ID, and its details. A page can hold fewer than the Limit while more remain, so use Return All to get every match.',
 		routes: [{ method: 'GET', path: '/search', scope: 'catalog:read' }],
 		pages: true,
 	},

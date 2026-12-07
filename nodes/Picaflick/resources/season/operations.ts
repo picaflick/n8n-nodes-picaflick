@@ -13,7 +13,7 @@ export const seasonOperations: OperationRow[] = [
 		value: 'getReviewActivity',
 		name: 'Get Review Activity',
 		action: 'Get the reviews of a season',
-		description: 'Get the reviews of a season you can see, with their comment counts. Outputs one item per review.',
+		description: 'Get the reviews of a season you can see, with their comment counts. For everything else you and your friends did with it, use Get Social Activity. Outputs one item per review.',
 		routes: [{ method: 'GET', path: '/seasons/{season_id}/review-activity', scope: 'watches:read' }],
 		pages: true,
 	},

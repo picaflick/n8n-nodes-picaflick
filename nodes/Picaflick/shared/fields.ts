@@ -13,7 +13,7 @@ import type {
 	PreSendAction,
 } from 'n8n-workflow';
 import { NodeOperationError } from 'n8n-workflow';
-import { INCLUDES, type EnumOption } from '../generated/enums';
+import { INCLUDE_SCOPES, INCLUDES, type EnumOption } from '../generated/enums';
 import { DOCS_CATALOG_IDS, DOCS_IDEMPOTENCY_KEYS, DOCS_INCLUDES, docsHint } from './docs';
 import { toRfc3339 } from './dates';
 import { setIdempotencyKey } from './idempotency';
@@ -612,7 +612,10 @@ export function includeField(
 		}
 	}
 	const values = all.filter((option) => !omit.includes(option.value));
-	const description = includeDescription(byName(values).map((value) => value.value));
+	const description = includeDescription(
+		byName(values).map((value) => value.value),
+		INCLUDE_SCOPES[route],
+	);
 	return {
 		displayName: 'Include',
 		name: 'include',
@@ -640,7 +643,7 @@ export function includeField(
  * Include's description, naming each value, since a value set by an expression
  * (or by an AI agent) cannot see the list's options.
  */
-function includeDescription(values: string[]): string {
+function includeDescription(values: string[], scopes: Record<string, string[]> = {}): string {
 	const last = values[values.length - 1];
 	const named =
 		values.length === 1
@@ -648,7 +651,17 @@ function includeDescription(values: string[]): string {
 			: values.length === 2
 				? `give ${values[0]}, ${last}, or both, separated by commas`
 				: `give any of ${values.slice(0, -1).join(', ')}, and ${last}, separated by commas`;
-	return `Extra groups of data to add to each record. From an expression, ${named}. Left empty, each record holds its core fields only.`;
+	const needs = values
+		.filter((value) => scopes[value]?.length)
+		.map((value) => ` From a token, ${value} also needs ${listed(scopes[value])}.`)
+		.join('');
+	return `Extra groups of data to add to each record. From an expression, ${named}. Left empty, each record holds its core fields only.${needs}`;
+}
+
+/** `a`, `a and b`, `a, b, and c`. */
+function listed(items: string[]): string {
+	if (items.length < 3) return items.join(' and ');
+	return `${items.slice(0, -1).join(', ')}, and ${items[items.length - 1]}`;
 }
 
 const REGION_DESCRIPTION =
