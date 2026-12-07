@@ -6,15 +6,12 @@
 	"resources": {
 		"credentialDocumentation": [
 			{
-				"url": "https://picaflick.app/docs/api/n8n"
+				"url": "https://github.com/picaflick/n8n-nodes-picaflick#picking-a-credential"
 			}
 		],
 		"primaryDocumentation": [
 			{
 				"url": "https://github.com/picaflick/n8n-nodes-picaflick#readme"
-			},
-			{
-				"url": "https://picaflick.app/docs/api/n8n"
 			}
 		]
 	}

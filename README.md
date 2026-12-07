@@ -544,7 +544,6 @@ The node runs on Node.js 24, as n8n 2.49 does. It is tested against the Picaflic
 ## Links
 
 - [Picaflick API docs](https://picaflick.app/docs/api), and the [endpoint reference](https://picaflick.app/docs/api/reference)
-- [The n8n page on picaflick.app](https://picaflick.app/docs/api/n8n), the short version of this guide
 - [Picaflick's MCP server](https://picaflick.app/docs/mcp), for chat assistants
 - [Issues](https://github.com/picaflick/n8n-nodes-picaflick/issues), for bugs and requests
 - [Changelog](CHANGELOG.md)

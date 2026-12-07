@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import type { INodeProperties } from 'n8n-workflow';
 import { PicaflickApi } from '../credentials/PicaflickApi.credentials';
 import { PicaflickOAuth2Api } from '../credentials/PicaflickOAuth2Api.credentials';
-import { DOCS_N8N } from '../nodes/Picaflick/shared/docs';
+import { README_ACCESS_TOKEN, README_OAUTH2 } from '../nodes/Picaflick/shared/docs';
 import { operations } from '../nodes/Picaflick/shared/operations';
 import { API_BASE, PICAFLICK_ORIGIN } from '../nodes/Picaflick/shared/origin';
 import { specOAuthScopes, specOperation, specScope } from './support/spec';
@@ -26,7 +26,7 @@ describe('Picaflick API (access token) credential', () => {
 	it('is named picaflickApi', () => {
 		expect(credential.name).toBe('picaflickApi');
 		expect(credential.displayName).toBe('Picaflick API');
-		expect(credential.documentationUrl).toBe(DOCS_N8N);
+		expect(credential.documentationUrl).toBe(README_ACCESS_TOKEN);
 	});
 
 	it('has one required, hidden Access Token field', () => {
@@ -94,7 +94,7 @@ describe('Picaflick OAuth2 API credential', () => {
 		expect(credential.displayName).toBe('Picaflick OAuth2 API');
 		expect(credential.extends).toEqual(['oAuth2Api']);
 		expect(credential.dynamicClientRegistration).toBe(true);
-		expect(credential.documentationUrl).toBe(DOCS_N8N);
+		expect(credential.documentationUrl).toBe(README_OAUTH2);
 	});
 
 	it('points every URL at the Picaflick origin', () => {
